@@ -22,6 +22,8 @@ Linkurile din prima coloană duc la grafice sau anunțuri. Pentru patru localit�
 
 ## Cele 31 de localități cu program manual
 
+[Consultă verificarea HCL, a contractelor și a hotărârilor ADI pentru fiecare dintre cele 31 de comune](VERIFICARE-ADI.md).
+
 Linkurile duc la anunțuri, articole, pagini locale sau directoare de contact. O pagină de contact nu confirmă o zi de colectare. Un afiș pentru o singură lună trecută, fără o regulă de continuare sau alte confirmări, este insuficient pentru alerte. În directorul județean, 24 de localități au date istorice, iar pentru șapte se cunoaște doar operatorul.
 
 | Localitate | Operator | Ce lipsește |

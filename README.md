@@ -31,6 +31,8 @@ Pentru un memento la ora 19 în seara dinainte, creează o automatizare cu decla
 
 ## Surse și limite
 
+[Verificarea documentelor ADI și a hotărârilor locale](VERIFICARE-ADI.md) explică ce lipsește pentru programele automate ale celor 31 de comune și indică sursa pentru fiecare.
+
 | Zonă | Program disponibil |
 |---|---|
 | [Lotul 2 Moara · grafic Ritmic](https://esitreabata.ro/estt2/wp-content/uploads/2025/05/GraficColectare_DeseuriMunicipale.pdf) | Reziduale, hârtie/carton și plastic/metal. Calendarul comun al unei comune se aplică și satelor sale. Salcea, Ipotești, Șcheia și Verești au selecții separate. |
