@@ -46,7 +46,6 @@ TOWNS = {
     "Dornești": "https://primariadornesti.ro/toate-documentele/",
     "Iaslovăț": "https://comunaiaslovat.ro/anunturi/",
     "Satu Mare": "https://primariasatumaresv.ro/",
-    "Straja": "https://primariastrajasv.ro/documente/",
     "Voitinel": "https://www.comunavoitinel.ro/",
 }
 BLACK = ["black"]
@@ -99,6 +98,41 @@ def additional_routes():
                 [("Sâmbătă", BLACK)], published_through="2026-07-31",
                 note="Reziduale sâmbăta conform graficului începând din iulie 2026. "
                      "Verifică eventualele schimbări. Reciclarea are doar date istorice.")
+
+    yield route("Milișăuți", "Fritehnic", 1,
+                "https://www.facebook.com/photo/?fbid=958135249943708",
+                [("Marți", ["yellow"]), ("Miercuri", ["blue"]), ("Vineri", BLACK)],
+                note="Sticla se depune la puncte fixe. Primăria nu precizează ziua golirii.")
+    yield route("Straja", "Mitrofan", 1,
+                "https://www.facebook.com/photo/?fbid=759086620022556",
+                [("Miercuri", BLACK)], published_through="2025-06-30",
+                note="Estimare pentru menajer pe baza anunțului din iunie 2025. "
+                     "Confirmă la primărie înainte de a activa notificările.")
+
+    for day, zones in [
+        ("Luni", ["Pădureni", "Ruina", "Zona industrială"]),
+        ("Marți", ["Mănăstioara", "Ruși (Lațcu Vodă și străzile adiacente)"]),
+        ("Miercuri", ["Alexandru cel Bun", "28 Noiembrie", "Dubovei", "Rogojeștilor", "Troița"]),
+        ("Joi", ["Tatarcina (inclusiv Holgașul)", "Pinului", "Câmpului", "Sucevei"]),
+    ]:
+        for zone in zones:
+            yield route("Siret", "Fritehnic", 1,
+                        "https://www.facebook.com/photo/?fbid=1044328991298952",
+                        [(day, BLACK), ("Luni", ["blue"]), ("Vineri", ["yellow"]),
+                         ("Vineri", ["green"])], zone, published_through="2026-12-31",
+                        note="Grafic 2026 pentru case. După 31 decembrie datele sunt estimate.")
+
+    for i, zone in enumerate(["Bistriței Neagra", "Lungeni", "Cotârgași",
+                              "Dârmoxa", "Frasin", "Holda și Holdița"], 1):
+        first = i in (1, 4, 6)
+        # The Thursday dates in the original contradict the odd/even headings.
+        yield route("Broșteni", "Fritehnic", 4,
+                    "https://www.facebook.com/primariaorasbrosteni/posts/pfbid0QD92qsVKFqLSdMmhDNDdswaf62cN2C6E3q3aUvDZatTiZBmu6MvVraNW7URhHiPcl",
+                    [("Luni" if first else "Vineri", BLACK),
+                     ("Marți · Săptămâni " + ("impare" if first else "pare"), ["blue"])],
+                    f"R{i} · {zone}", published_through="2026-11-30",
+                    note="Estimare după noiembrie 2026. Verifică traseul în tabel. "
+                         "Zilele de joi pentru plastic, metal și sticlă sunt ambigue.")
 
     for zone, day in [("Est", "Luni"), ("Centru-Plai", "Marți"), ("Laura", "Miercuri"),
                       ("Bivolărie", "Vineri")]:

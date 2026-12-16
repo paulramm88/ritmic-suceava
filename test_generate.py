@@ -25,16 +25,16 @@ class Tests(unittest.TestCase):
         self.assertEqual(len({r[0] for r in LOT}), 29)
         directory = coverage(AREAS)
         self.assertEqual(len({r["id"] for r in directory}), 114)
-        self.assertEqual(len(AREAS), 562)
+        self.assertEqual(len(AREAS), 584)
         self.assertEqual({r["operator"] for r in directory},
                          {"Ritmic", "Fritehnic", "Rotmac-Eco", "Diasil Service", "Mitrofan"})
         self.assertTrue(all(bool(r["routes"]) == (r["status"] == "published") for r in directory))
         self.assertIn("FRUMOSU-1.pdf", next(r["source"] for r in directory if r["id"] == "frumosu"))
-        self.assertEqual(sum(r["status"] == "published" for r in directory), 78)
+        self.assertEqual(sum(r["status"] == "published" for r in directory), 82)
         self.assertEqual({slug for r in directory for slug in r["routes"]}, set(AREAS))
         self.assertEqual(sum(a["operator"] == "Ritmic" for a in AREAS.values()), 143)
         self.assertIn("bilca", AREAS)
-        self.assertNotIn("siret", AREAS)
+        self.assertEqual(sum(a["uat"] == "Siret" for a in AREAS.values()), 14)
         for key, area in AREAS.items():
             if area["uat"] == "Verești":
                 continue
@@ -73,6 +73,14 @@ class Tests(unittest.TestCase):
         def pickups(slug, key):
             return [p["date"] for p in build([], slug, NOW)["pickups"] if key in p["bins"]]
         self.assertEqual(pickups("vicovu-de-sus-laura", "black")[0], "2026-12-16")
+        self.assertEqual(pickups("milisauti", "blue")[0], "2026-12-16")
+        self.assertEqual(pickups("straja", "black")[0], "2026-12-16")
+        self.assertEqual(pickups("siret-28-noiembrie", "black")[0], "2026-12-16")
+        self.assertEqual(pickups("siret-sucevei", "green")[0], "2026-12-18")
+        self.assertEqual(pickups("brosteni-r1-bistritei-neagra", "black")[0], "2026-12-21")
+        self.assertEqual(pickups("brosteni-r3-cotargasi", "black")[0], "2026-12-18")
+        self.assertEqual(pickups("brosteni-r3-cotargasi", "yellow"), [])
+        self.assertEqual(pickups("brosteni-r3-cotargasi", "blue")[0], "2026-12-22")
         self.assertEqual(pickups("vicovu-de-sus-est", "blue")[0], "2026-12-17")
         self.assertEqual(pickups("falticeni-sucevei", "black")[0], "2026-12-21")
         self.assertEqual(pickups("gura-humorului-sulina", "blue")[0], "2026-12-18")
