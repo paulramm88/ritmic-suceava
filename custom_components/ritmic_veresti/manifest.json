@@ -1,0 +1,11 @@
+{
+  "domain": "ritmic_veresti",
+  "name": "Ritmic Verești",
+  "codeowners": ["@paulramm88"],
+  "config_flow": true,
+  "documentation": "https://github.com/paulramm88/ritmic-veresti",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/paulramm88/ritmic-veresti/issues",
+  "version": "1.0.0"
+}

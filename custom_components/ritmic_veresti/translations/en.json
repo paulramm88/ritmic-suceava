@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ritmic Verești",
+        "description": "Select your village for the waste calendar and sensors.",
+        "data": {"village": "Village"}
+      }
+    },
+    "error": {"cannot_connect": "The schedule is unavailable or outdated. Try again later."},
+    "abort": {"already_configured": "This village is already configured."}
+  }
+}
