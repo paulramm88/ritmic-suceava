@@ -1,0 +1,55 @@
+import json
+import unittest
+from datetime import datetime, timedelta
+
+from icalendar import Calendar
+from generate import build, calendar, dates, pattern
+
+NOW = datetime.fromisoformat("2026-12-15T22:15:00+00:00")
+ROW = dict(type="Colectare", village="Verești", bins=["black"], body="Miercuri")
+
+
+class Tests(unittest.TestCase):
+    def test_timezone_and_privacy(self):
+        rows = [dict(ROW, phone="PRIVATE", title="PRIVATE"),
+                dict(ROW, street="Viitorului", bins=["blue"]),
+                dict(ROW, village="Hancea", bins=["blue"]),
+                dict(ROW, collectionScope="business", bins=["blue"]),
+                dict(ROW, type="Contact", bins=["blue"]),
+                dict(ROW, closed=True, bins=["blue"])]
+        feed = build(rows, "veresti", NOW)
+        self.assertNotIn("PRIVATE", json.dumps(feed))
+        self.assertEqual(feed["pickups"][0]["date"], "2026-12-16")
+        self.assertTrue(all(p["bins"] == ["black"] for p in feed["pickups"]))
+        self.assertEqual(feed["through"], "2027-04-14")
+
+    def test_iso_week_and_adjustments(self):
+        row = dict(ROW, body="Marți · Săptămâni impare")
+        self.assertEqual([d.isoformat() for d in dates(row, NOW.date())][:3],
+                         ["2026-12-15", "2026-12-29", "2027-01-05"])
+        changes = [dict(kind="move", date="2026-12-09", to="2026-12-17"),
+                   dict(kind="cancel", date="2026-12-16"),
+                   dict(kind="extra", date="2026-12-18", note="PRIVATE")]
+        feed = build([dict(ROW, collectionChanges=changes)], "veresti", NOW)
+        self.assertEqual([(p["date"], p["change"]) for p in feed["pickups"][:3]],
+                         [("2026-12-17", "move"), ("2026-12-18", "extra"), ("2026-12-23", None)])
+        self.assertNotIn("PRIVATE", json.dumps(feed))
+
+    def test_separate_calendars(self):
+        glass = dict(ROW, village="Toată comuna", collectionScope="point",
+                     body="Joi · Săptămâni pare", bins=["green"])
+        feed = build([ROW, glass], "veresti", NOW)
+        for scope in ("door", "point"):
+            ics = calendar(feed, "veresti", scope)
+            events = Calendar.from_ical(ics).walk("VEVENT")
+            self.assertTrue(events)
+            self.assertEqual(len(events), len({e["uid"] for e in events}))
+            for event in events:
+                self.assertEqual(event["dtend"].dt - event["dtstart"].dt, timedelta(days=1))
+                self.assertEqual("sticlă" in event["summary"], scope == "point")
+
+    def test_unknown_schedule_fails_closed(self):
+        with self.assertRaises(ValueError):
+            pattern("Miercuri · doar în prima lună")
+        with self.assertRaises(ValueError):
+            build([], "veresti", NOW)

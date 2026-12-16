@@ -1,0 +1,148 @@
+"""Build the read-only public collection feeds from the anonymous Verești service."""
+import json
+import re
+import unicodedata
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+from icalendar import Calendar, Event
+
+SOURCE = "https://veresti.pauldunraid.ro/api/state"
+ZONE = ZoneInfo("Europe/Bucharest")
+VILLAGES = {"veresti": "Verești", "bursuceni": "Bursuceni",
+            "corocaiesti": "Corocăiești", "hancea": "Hancea"}
+DAYS = ("luni", "marti", "miercuri", "joi", "vineri", "sambata", "duminica")
+BINS = {"black": "Neagră · reziduale", "blue": "Albastră · hârtie și carton",
+        "yellow": "Galbenă · plastic și metal", "green": "Verde · sticlă la punct"}
+HORIZON = 120
+
+
+def fetch_items():
+    request = Request(SOURCE, headers={"Accept": "application/json",
+                                      "User-Agent": "Ritmic-Veresti/1.0 (Home Assistant calendar)"})
+    with urlopen(request, timeout=30) as response:
+        payload = json.load(response)
+    return payload["data"]["items"]
+
+
+def normalized(text):
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower().strip())
+                   if not unicodedata.combining(c))
+
+
+def pattern(body):
+    """Only expand weekday rules supported by the public calendar."""
+    period, _, note = normalized(body).partition("·")
+    period, note = period.strip(), note.strip()
+    parity = {"saptamani impare": 1, "saptamani pare": 0}.get(note)
+    if note and parity is None and not re.fullmatch(r"(pubela|containerul|sacul) [a-z-]+", note):
+        raise ValueError("Regulă de colectare necunoscută")
+    if period == "zilnic":
+        return set(range(7)), parity
+    span = re.split(r"\s*[-–—]\s*", period)
+    if len(span) == 2:
+        first, last = map(DAYS.index, span)
+        return {(first + i) % 7 for i in range((last - first) % 7 + 1)}, parity
+    return {DAYS.index(d) for d in re.split(r"\s*,\s*|\s+si\s+", period)}, parity
+
+
+def dates(row, start):
+    weekdays, parity = pattern(row["body"])
+    end = start + timedelta(days=HORIZON)
+    result = {day: None for i in range(HORIZON)
+              if (day := start + timedelta(days=i)).weekday() in weekdays
+              and (parity is None or day.isocalendar().week % 2 == parity)}
+    # Remove all original dates first so that moves can cross each other.
+    changes = row.get("collectionChanges", [])
+    for change in changes:
+        if change["kind"] not in ("move", "extra", "cancel"):
+            raise ValueError("Modificare necunoscută")
+        if change["kind"] != "extra":
+            result.pop(date.fromisoformat(change["date"]), None)
+    for change in changes:
+        if change["kind"] == "cancel":
+            continue
+        moved = change["kind"] == "move"
+        day = date.fromisoformat(change["to" if moved else "date"])
+        if start <= day < end:
+            result[day] = "move" if moved else "extra"
+    return result
+
+
+def build(items, slug, now):
+    village = VILLAGES[slug]
+    start = now.astimezone(ZONE).date()
+    pickups = []
+    for row in items:
+        if (row.get("type") != "Colectare" or row.get("closed") or row.get("street")
+                or row.get("village") not in (village, "Toată comuna")):
+            continue
+        scope = row.get("collectionScope", "door")
+        if scope not in ("door", "point"):
+            continue
+        bins = [key for key in BINS if key in row["bins"]]
+        if not bins or set(bins) != set(row["bins"]):
+            raise ValueError("Recipient necunoscut")
+        for day, change in dates(row, start).items():
+            pickups.append({"date": day.isoformat(), "scope": scope, "bins": bins,
+                            "change": change})
+    pickups.sort(key=lambda p: (p["date"], p["scope"], p["bins"]))
+    if not any(p["scope"] == "door" for p in pickups):
+        raise ValueError(f"Programul lipsește pentru {village}")
+    return {"version": 1, "village": village, "timezone": ZONE.key,
+            "generated_at": now.astimezone(UTC).isoformat(timespec="seconds"),
+            "through": (start + timedelta(days=HORIZON - 1)).isoformat(),
+            "labels": BINS, "pickups": pickups}
+
+
+def calendar(feed, slug, scope):
+    cal = Calendar()
+    cal.add("prodid", "-//Ritmic Veresti//Colectare//RO")
+    cal.add("version", "2.0")
+    cal.add("x-wr-calname", f"Ritmic · {feed['village']} · " +
+            ("Gospodării" if scope == "door" else "Puncte de colectare"))
+    for pickup in feed["pickups"]:
+        if pickup["scope"] != scope:
+            continue
+        day = date.fromisoformat(pickup["date"])
+        event = Event()
+        key = "-".join(pickup["bins"])
+        event.add("uid", f"{slug}-{scope}-{day}-{key}@paulramm88.github.io")
+        event.add("dtstamp", datetime.fromisoformat(feed["generated_at"]))
+        event.add("dtstart", day)
+        event.add("dtend", day + timedelta(days=1))
+        event.add("location", feed["village"])
+        event.add("transp", "TRANSPARENT")
+        event.add("summary", " / ".join(BINS[b] for b in pickup["bins"]))
+        if pickup["change"]:
+            event.add("description", "Ridicare mutată" if pickup["change"] == "move"
+                      else "Ridicare suplimentară")
+        cal.add_component(event)
+    return cal.to_ical()
+
+
+def generate():
+    items = fetch_items()
+    now = datetime.now(UTC)
+    feeds = {slug: build(items, slug, now) for slug in VILLAGES}
+    target = Path("public/v1")
+    target.mkdir(parents=True, exist_ok=True)
+    links = []
+    for slug, feed in feeds.items():
+        (target / f"{slug}.json").write_text(json.dumps(feed, ensure_ascii=False, indent=2)
+                                             + "\n", encoding="utf-8")
+        for scope, suffix in (("door", ""), ("point", "-punct")):
+            (target / f"{slug}{suffix}.ics").write_bytes(calendar(feed, slug, scope))
+        links.append(f'<tr><th>{feed["village"]}</th><td><a href="v1/{slug}.ics">Gospodării</a></td>'
+                     f'<td><a href="v1/{slug}-punct.ics">Sticlă</a></td>'
+                     f'<td><a href="v1/{slug}.json">JSON</a></td></tr>')
+    page = Path("index.html").read_text(encoding="utf-8")
+    page = page.replace("<!-- feeds -->", "\n".join(links)).replace(
+        "<!-- updated -->", now.astimezone(ZONE).strftime("%d.%m.%Y, %H:%M"))
+    (target.parent / "index.html").write_text(page, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    generate()
