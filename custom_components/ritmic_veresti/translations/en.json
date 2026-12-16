@@ -2,48 +2,18 @@
   "config": {
     "step": {
       "user": {
-        "title": "Salubritate Suceava",
-        "description": "Choose your municipality. Manual entries require locally confirmed dates.",
-        "data": {
-          "uat": "Municipality"
-        }
+        "title": "Ritmic Suceava",
+        "description": "Choose a municipality. Where one schedule applies, it covers the entire municipality.",
+        "data": {"uat": "Municipality"}
       },
-      "area": {
-        "title": "Choose your area",
-        "description": "Select your village, street, zone or route day. For streets with multiple entries, check your section with the operator.",
-        "data": {
-          "village": "Area or route"
-        }
-      },
+      "area": {"title": "Choose a locality", "data": {"village": "Locality"}},
       "street": {
         "title": "Suceava · houses only",
         "description": "The older Ritmic street list only identifies wet household waste. Confirm the day with the operator.",
-        "data": {
-          "village": "Street or landmark"
-        }
-      },
-      "manual": {
-        "title": "Manual schedule",
-        "description": "There is no verified current timetable for {uat} ({operator}). Enter a known pickup date and interval in days. Leave unknown optional dates blank. Your schedule stays in Home Assistant.",
-        "data": {
-          "black": "Residual · pickup date",
-          "black_interval": "Residual · interval in days",
-          "blue": "Paper and cardboard · pickup date",
-          "blue_interval": "Paper and cardboard · interval in days",
-          "yellow": "Plastic and metal · pickup date",
-          "yellow_interval": "Plastic and metal · interval in days",
-          "green": "Glass at collection point · pickup date",
-          "green_interval": "Glass at collection point · interval in days"
-        }
+        "data": {"village": "Street or landmark"}
       }
     },
-    "error": {
-      "cannot_connect": "The feed is unavailable or outdated. Try again later.",
-      "too_late": "Choose a past date or a date within 120 days."
-    },
-    "abort": {
-      "already_configured": "This area is already configured.",
-      "cannot_connect": "Could not load the area list."
-    }
+    "error": {"cannot_connect": "The feed is unavailable or outdated. Try again later."},
+    "abort": {"already_configured": "This area is already configured.", "cannot_connect": "Could not load the area list."}
   }
 }

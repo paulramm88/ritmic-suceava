@@ -60,8 +60,6 @@ def slugify(text):
 
 
 def areas():
-    from operators import additional_routes
-
     result = {}
 
     def add(key, name, uat, source, rules):
@@ -87,8 +85,15 @@ def areas():
         for street in names:
             add("suceava-" + slugify(street), "Suceava · " + street, "Suceava",
                 CITY_URL, [(weekday, ["wet"])])
-    for key, route in additional_routes():
-        if key in result:
-            raise ValueError(f"Duplicate area {key}")
-        result[key] = route
     return dict(sorted(result.items(), key=lambda pair: (slugify(pair[1]["uat"]), pair[0])))
+
+
+def coverage(areas):
+    """Keep the v1 directory available to earlier Ritmic installations."""
+    directory = {}
+    for slug, area in areas.items():
+        name = area["uat"]
+        record = directory.setdefault(name, dict(uat=name, id=slugify(name), lot=area["lot"],
+                                                  operator="Ritmic", status="published", routes=[]))
+        record["routes"].append(slug)
+    return sorted(directory.values(), key=lambda row: row["id"])

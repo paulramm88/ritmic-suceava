@@ -1,29 +1,19 @@
-# Salubritate Suceava
+# Ritmic Suceava
 
 Calendare de colectare pentru gospodării, API JSON și integrare comunitară pentru Home Assistant. [Caută programul după comună, oraș, sat sau stradă](https://paulramm88.github.io/ritmic-veresti/).
 
-**Acoperire la 16 decembrie 2026** · [Directorul județean](https://paulramm88.github.io/ritmic-veresti/v1/coverage.json) cuprinde 114 comune, orașe și municipii. 83 au cel puțin un program publicat, inclusiv estimări, cu 585 de selecții în total. Pentru alte 31, Home Assistant poate calcula un calendar privat din datele introduse local. Acoperirea poate fi parțială pe străzi sau pe tipuri de deșeuri.
-
-| Operator | Cu program publicat | Numai configurare manuală |
-|---|---:|---:|
-| Ritmic | 30 | 0 |
-| Diasil Service | 30 | 0 |
-| Rotmac-Eco | 7 | 0 |
-| Fritehnic | 13 | 24 |
-| Mitrofan | 3 | 7 |
-
-[Sursele și rezultatele pentru cele 42 de localități verificate](SURSE.md) includ 11 programe noi. La Broșteni, Grămești, Panaci și Straja, ridicările viitoare sunt estimate din grafice anterioare.
+**Acoperire** · 29 de comune și orașe din lotul 2 Moara, plus străzile din graficul separat al municipiului Suceava. Restul județului are și alți operatori. Sunt disponibile 143 de selecții, fiecare cu calendar și fișier JSON.
 
 ## Instalare prin HACS
 
 1. În **HACS → ⋮ → Custom repositories** adaugă `https://github.com/paulramm88/ritmic-veresti` cu tipul **Integration** și apasă **Add**.
-2. Caută **Salubritate Suceava**, apasă **Download** și repornește Home Assistant.
-3. În **Settings → Devices & services → Add integration** caută **Salubritate Suceava**. Alege comuna sau orașul. Dacă există mai multe trasee, alege satul, strada, zona sau ziua confirmată pentru adresa ta. În Rădăuți poți selecta și strada din zona de colectare.
+2. Caută **Ritmic Suceava**, apasă **Download** și repornește Home Assistant.
+3. În **Settings → Devices & services → Add integration** caută **Ritmic Suceava**. Alege comuna sau orașul. Dacă există mai multe trasee, alege satul sau strada.
 4. Pentru altă zonă, adaugă încă o instanță din aceeași integrare.
 
-**Trecerea de la Ritmic Verești sau Ritmic Suceava** · Actualizează din HACS și repornește Home Assistant. Se păstrează depozitul, domeniul intern `ritmic_veresti`, adresele vechi, configurațiile și identificatorii entităților. Nu șterge integrarea existentă.
+**Actualizare la 2.0.0 pentru Ritmic** · Actualizează din HACS și repornește Home Assistant. Integrarea păstrează domeniul `ritmic_veresti`, identificatorii entităților și adresele Ritmic. Poți păstra configurația existentă pentru Ritmic.
 
-**Program manual** · Pentru o localitate marcată „manual”, introdu o dată reală de ridicare a deșeurilor reziduale și intervalul în zile (7, 14, 21 sau 28). Pentru hârtie, plastic/metal și sticlă completează doar datele cunoscute. Un interval de 28 de zile diferă de o lună calendaristică. După configurare, programul se calculează local și nu se publică. Dacă se schimbă traseul, elimină intrarea manuală și adaugă noul program. Verifică apoi automatizările care foloseau intrarea veche.
+**Pentru ceilalți operatori și programul manual din 1.2.x** · Instalează separat [Salubritate Suceava](https://github.com/paulramm88/salubritate-suceava). Aceste intrări nu mai funcționează în Ritmic Suceava 2.0.0. Notează datele manuale înainte de actualizare, configurează zona în noua integrare și verifică automatizările înainte să dezactivezi intrarea veche. Entitățile nu se transferă automat. Pentru JSON și ICS, înlocuiește `/ritmic-veresti/v1/` cu `/salubritate-suceava/v1/` în adresele celorlalți operatori, păstrând numele fișierului.
 
 Primești calendarul ridicărilor de la poartă, un senzor pentru următoarea ridicare și senzori de dată pentru fracțiile cunoscute în zona aleasă. Atributul `pubele` indică recipientele din ziua respectivă. Punctele pentru sticlă sunt separate de calendarul de la poartă. Ziua de azi rămâne vizibilă până la miezul nopții în România.
 
@@ -31,24 +21,14 @@ Pentru un memento la ora 19 în seara dinainte, creează o automatizare cu decla
 
 ## Surse și limite
 
-[Verificarea documentelor ADI și a hotărârilor locale](VERIFICARE-ADI.md) explică ce lipsește pentru programele automate ale celor 31 de comune și indică sursa pentru fiecare.
-
 | Zonă | Program disponibil |
 |---|---|
 | [Lotul 2 Moara · grafic Ritmic](https://esitreabata.ro/estt2/wp-content/uploads/2025/05/GraficColectare_DeseuriMunicipale.pdf) | Reziduale, hârtie/carton și plastic/metal. Calendarul comun al unei comune se aplică și satelor sale. Salcea, Ipotești, Șcheia și Verești au selecții separate. |
 | [Comuna Verești](https://veresti.pauldunraid.ro/mobil#deseuri) | Aplicația Verești furnizează programul cu modificări, anulări și ridicări suplimentare, inclusiv traseul confirmat local pentru Hancea. |
 | [Municipiul Suceava · tabel Ritmic](https://ritmic-com.ro/program-colectare-deseuri-urban-municipiul-suceava/) | 101 străzi și repere distincte pentru case. Ambele coloane indică fracția umedă. [Graficul PDF](https://ritmic-com.ro/wp-content/uploads/2021/12/Program-colectare-deseuri-urban-Municipiul-Suceava.xlsx-Sheet3.pdf) datează din 2021. Confirmă ziua cu operatorul înainte de a te baza pe ea. |
-| Sticlă la punct | Calendar separat dacă există date, inclusiv pentru Verești, [Salcea](https://primariasalcea.ro/media/2025%20-%20Anunturi/03_Grafic%20UAT%20Salcea%20-%20ridicare%20de%C8%99euri.pdf) și [Liteni](https://primaria-liteni.ro/wp-content/uploads/2025/05/Grafic-colectare-deseuri.pdf). |
-| [Rotmac-Eco](https://rotmac.ro/program-colectare/) | Cinci zone în Rădăuți, trei în Marginea și programe pentru Brodina, Horodnic de Sus, Putna, Sucevița și Volovăț. Alternanța de două săptămâni pornește de la 1 iunie. Zilele libere sunt cele afișate la verificare. |
-| [Mitrofan](https://www.monitorulsv.ro/comunicat-de-presa_d68093/) | [Vicovu de Sus](https://suceava-smartpress.ro/modificari-in-programul-de-colectare-a-deseurilor-la-vicovu-de-sus/) are patru zone pentru gospodării. La Bilca sticla se ridică la poartă. La Straja se estimează doar ziua pentru menajer. |
-| [Diasil Service](https://esitreabata.ro/grafic-de-colectare/) | [Fălticeni](https://www.falticeni.ro/cereri-formulare-tipizate/) și [Gura Humorului](https://primariagurahumorului.ro/wp-content/uploads/2026/03/Deseuri-reziduale.pdf) au grafice pe străzi. Pentru celelalte 28 de localități sunt incluse rezidualele, cu selecție pe zi de traseu dacă este necesar. Verifică la operator că traseul trece pe strada ta. |
-| [Fritehnic](https://servicii.fritehnic.ro/colectare-deseuri/) | [Câmpulung Moldovenesc](https://campulungmoldovenesc.ro/actualitate/2026-anunturi-salubrizarecolectarea-separat%C4%83-a-de%C8%99eurilor), [Vatra Dornei](https://primariavatradornei.ro/wp-content/uploads/2025/07/GRAFIC-DE-COLECTARE-DESEURI-%E2%80%93-MUNICIPIUL-VATRA-DORNEI.pdf), [Pojorâta](https://primariapojorata.ro/files/actualitateImagini/grafic-colectare-deseuri-decembrie-2026-pojorata.pdf) și [Dorna Candrenilor](https://primaria-dornacandrenilor.ro/wp-content/uploads/2026/11/GRAFIC-DE-COLECTARE-DES%CC%A6EURI-%E2%80%93-COMUNA-DORNA-CANDRENILOR-LUNA-DECEMBRIE.pdf). La Pojorâta, intervalul de 14 zile continuă după decembrie pe baza frecvenței anunțate. La Dorna Candrenilor, doar rezidualele au recurență săptămânală explicită. |
+| Sticlă la punct | Calendare și senzori doar pentru comuna Verești, [Salcea](https://primariasalcea.ro/media/2025%20-%20Anunturi/03_Grafic%20UAT%20Salcea%20-%20ridicare%20de%C8%99euri.pdf) și [Liteni](https://primaria-liteni.ro/wp-content/uploads/2025/05/Grafic-colectare-deseuri.pdf). |
 
-Pentru Fritehnic sunt disponibile și Broșteni, Calafindești, Fundu Moldovei, Grămești, Grănicești, Milișăuți, Moldovița, Panaci și Siret. [Vezi sursele și limitele fiecărui program](SURSE.md).
-
-Sunt excluse platformele de blocuri, firmele și campaniile speciale. Lotul 2 folosește săptămâna ISO. Verifică separat anunțurile operatorului pentru sărbători și mutări temporare. Când graficul indică mai multe zile pe aceeași stradă, selectează doar ziua pentru tronsonul tău. Fracțiile cu repartizare ambiguă pot lipsi.
-
-Pentru completarea programelor lipsă, poți adăuga în [Issues](https://github.com/paulramm88/ritmic-veresti/issues) un link public al primăriei sau al operatorului cu data intrării în vigoare, traseul, tipurile de deșeuri și frecvențele. Pentru colectarea la 14 zile este utilă o dată exactă de referință. Evită documentele cu date personale.
+Sunt excluse platformele de blocuri, firmele și campaniile speciale. Graficele regulate folosesc săptămâna ISO. Verifică separat anunțurile operatorului pentru sărbători și mutări temporare.
 
 ## Calendare fără HACS
 
@@ -56,14 +36,12 @@ Din [pagina programelor](https://paulramm88.github.io/ritmic-veresti/) copiază 
 
 ## API v1
 
-[Directorul județean](https://paulramm88.github.io/ritmic-veresti/v1/coverage.json) indică `operator`, `lot`, `status` și lista de identificatori `routes`. Folosește doar traseele cu `status=published` pentru notificări. Pentru `historical`, ziua rezidualelor din iunie 2025 este un reper istoric (1 pentru luni, 7 pentru duminică, valoare nulă dacă lipsesc detalii). Pentru `pending` se cunoaște operatorul. Aceste două categorii nu generează alerte publice.
+[Directorul Ritmic](https://paulramm88.github.io/ritmic-veresti/v1/coverage.json) listează cele 30 de unități administrative și traseele lor. Câmpul `lot` este 2 pentru zona Moara și nul pentru municipiul Suceava.
 
 [Catalogul JSON](https://paulramm88.github.io/ritmic-veresti/v1/index.json) conține identificatorul `id`, numele, unitatea administrativă `uat`, recipientele și sursele fiecărei selecții. Toate adresele acceptă GET fără autentificare.
 
 | Resursă | Exemplu |
 |---|---|
-| Calendar Mitrofan pentru zona Laura | [v1/vicovu-de-sus-laura.ics](https://paulramm88.github.io/ritmic-veresti/v1/vicovu-de-sus-laura.ics) |
-| Zona 1 din Rădăuți, cu lista străzilor | [v1/radauti-zona-1.json](https://paulramm88.github.io/ritmic-veresti/v1/radauti-zona-1.json) |
 | Program pe 120 de zile | [v1/mihoveni.json](https://paulramm88.github.io/ritmic-veresti/v1/mihoveni.json) |
 | Evenimente de o zi întreagă la poartă | [v1/prelipca.ics](https://paulramm88.github.io/ritmic-veresti/v1/prelipca.ics) |
 | Calendar la punct dacă există `point_source` | [v1/liteni-punct.ics](https://paulramm88.github.io/ritmic-veresti/v1/liteni-punct.ics) |
@@ -73,12 +51,11 @@ Din [pagina programelor](https://paulramm88.github.io/ritmic-veresti/) copiază 
 - `generated_at` este momentul generării în UTC. `through` este ultima zi acoperită, inclusiv.
 - `pickups` conține datele ordonate. Filtrează după ziua locală curentă și după `scope` (`door` sau `point`).
 - `bins` conține codurile din `labels`. Două pubele pot fi ridicate împreună. `wet` reprezintă fracția umedă din municipiu.
-- Pentru graficele cu `published_through`, această dată delimitează perioada publicată. O ridicare calculată ulterior are `projected: true` și apare cu „(estimare)” în calendar. Senzorul următoarei ridicări are atributul `estimare`. Absența câmpului `projected` nu garantează că operatorul a reconfirmat data.
 - `change` poate fi `move`, `extra` sau `null`. Data este cea efectivă.
 
 ## Actualizare și verificare
 
-GitHub Actions regenerează fișierele la șase ore. Doar pentru comuna Verești se citesc în acel moment modificările din aplicația civică. Pentru restul zonelor se folosesc regulile verificate în depozit. Anunțurile și fotografiile de pe Facebook se verifică manual. Fluxul **Verificare grafice Ritmic** compară zilnic PDF-ul lotului 2 și tabelul municipal cu regulile salvate. Diferențele sau indisponibilitatea surselor semnalează o eroare în Actions și necesită verificare manuală. Generarea unui fișier nou nu confirmă că operatorul a actualizat graficul.
+GitHub Actions regenerează fișierele la șase ore. Doar pentru comuna Verești se citesc în acel moment modificările din aplicația civică. Pentru restul zonelor se folosesc regulile verificate în depozit. Fluxul **Verificare grafice Ritmic** compară zilnic PDF-ul lotului 2 și tabelul municipal cu regulile salvate. Diferențele sau indisponibilitatea surselor semnalează o eroare în Actions și necesită verificare manuală. Generarea unui fișier nou nu confirmă că operatorul a actualizat graficul.
 
 Dacă aplicația Verești este indisponibilă, generatorul încearcă să păstreze ultimele patru fișiere JSON publicate pentru comună, cu data lor originală. Celelalte zone își pot actualiza calendarele independent. Dacă și recuperarea eșuează, versiunea publicată anterior rămâne online.
 
