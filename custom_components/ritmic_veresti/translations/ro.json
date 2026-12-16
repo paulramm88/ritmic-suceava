@@ -2,12 +2,18 @@
   "config": {
     "step": {
       "user": {
-        "title": "Ritmic Verești",
-        "description": "Alege satul pentru calendarul și senzorii de colectare.",
-        "data": {"village": "Sat"}
+        "title": "Ritmic Suceava",
+        "description": "Alege comuna sau orașul. Dacă există un singur program, acesta acoperă întreaga localitate administrativă.",
+        "data": {"uat": "Comună sau oraș"}
+      },
+      "area": {"title": "Alege localitatea", "data": {"village": "Sat sau localitate"}},
+      "street": {
+        "title": "Suceava · numai case",
+        "description": "Tabelul mai vechi al Ritmic indică doar fracția umedă. Confirmă ziua cu operatorul.",
+        "data": {"village": "Stradă sau reper"}
       }
     },
     "error": {"cannot_connect": "Programul nu este disponibil sau este prea vechi. Încearcă din nou mai târziu."},
-    "abort": {"already_configured": "Satul este deja configurat."}
+    "abort": {"already_configured": "Zona este deja configurată.", "cannot_connect": "Nu am putut încărca lista localităților."}
   }
 }

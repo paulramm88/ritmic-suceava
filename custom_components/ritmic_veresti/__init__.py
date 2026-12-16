@@ -1,4 +1,4 @@
-"""Ritmic collection schedule for Verești."""
+"""Ritmic collection schedules for Suceava county."""
 import logging
 from datetime import UTC, date, datetime, timedelta
 
@@ -10,7 +10,7 @@ from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .const import BASE, BINS, DOMAIN, VILLAGES
+from .const import BASE, BINS, DOMAIN
 
 PLATFORMS = [Platform.SENSOR, Platform.CALENDAR]
 
@@ -26,7 +26,7 @@ async def fetch_feed(hass, village):
         zone = await dt_util.async_get_time_zone("Europe/Bucharest")
         now = datetime.now(UTC)
         generated = datetime.fromisoformat(feed["generated_at"])
-        if (feed["version"] != 1 or feed["village"] != VILLAGES[village]
+        if (feed["version"] != 1 or feed["id"] != village or not feed["village"]
                 or feed["timezone"] != "Europe/Bucharest"
                 or date.fromisoformat(feed["through"]) < now.astimezone(zone).date()
                 or not timedelta(minutes=-10) <= now - generated <= timedelta(hours=48)):
@@ -42,7 +42,8 @@ async def fetch_feed(hass, village):
             rows.append((day, scope, bins))
         if not rows:
             raise ValueError("Empty schedule")
-        return {"rows": sorted(rows), "generated": generated, "zone": zone}
+        return {"rows": sorted(rows), "generated": generated, "zone": zone,
+                "name": feed["village"]}
     except (ClientError, TimeoutError, ValueError, TypeError, KeyError) as err:
         raise UpdateFailed("Ritmic schedule unavailable or outdated") from err
 

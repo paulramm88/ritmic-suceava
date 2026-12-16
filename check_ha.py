@@ -22,9 +22,17 @@ async def check(folder):
         )
         await hass.async_start()
         flow = hass.config_entries.flow
-        form = await flow.async_init(DOMAIN, context={"source": "user"})
-        assert form["type"] == "form", form
-        result = await flow.async_configure(form["flow_id"], {"village": "veresti"})
+
+        async def configure(uat, slug=None):
+            form = await flow.async_init(DOMAIN, context={"source": "user"})
+            assert form["type"] == "form", form
+            result = await flow.async_configure(form["flow_id"], {"uat": uat})
+            if slug:
+                assert result["step_id"] == ("street" if uat == "Suceava" else "area")
+                result = await flow.async_configure(result["flow_id"], {"village": slug})
+            return result
+
+        result = await configure("Verești", "veresti")
         assert result["type"] == "create_entry", result
         await hass.async_block_till_done()
         entry = result["result"]
@@ -48,10 +56,21 @@ async def check(folder):
         assert events and all("sticlă" not in e["summary"] for e in events)
         assert any("Neagră" in e["summary"] for e in events)
         assert any("Galbenă" in e["summary"] for e in events)
-        duplicate = await flow.async_init(DOMAIN, context={"source": "user"},
-                                          data={"village": "veresti"})
+        duplicate = await configure("Verești", "veresti")
         assert duplicate["reason"] == "already_configured", duplicate
         assert await hass.config_entries.async_unload(entry.entry_id)
+        for uat, slug, count in (("Salcea", "plopeni", 5), ("Șcheia", "mihoveni", 4),
+                                 ("Moara", None, 4), ("Suceava", "suceava-depoului", 2)):
+            result = await configure(uat, slug)
+            assert result["type"] == "create_entry", result
+            await hass.async_block_till_done()
+            entry = result["result"]
+            assert entry.state.value == "loaded", entry.state
+            sensors = [s for s in hass.states.async_all("sensor") if "ritmic" in s.entity_id]
+            print(uat, [(s.entity_id, s.state) for s in sensors])
+            assert len(sensors) == count
+            assert all(date.fromisoformat(s.state) for s in sensors)
+            assert await hass.config_entries.async_unload(entry.entry_id)
     finally:
         await hass.async_stop(force=True)
 

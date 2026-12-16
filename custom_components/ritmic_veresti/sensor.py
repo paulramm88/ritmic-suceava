@@ -8,8 +8,10 @@ PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([PickupSensor(entry, key, name) for key, name in
-                        {"door": "Următoarea ridicare la poartă", **BINS}.items()])
+    available = {b for _, _, bins in entry.runtime_data.data["rows"] for b in bins}
+    names = {"door": "Următoarea ridicare la poartă"}
+    names.update({k: v for k, v in BINS.items() if k in available})
+    async_add_entities([PickupSensor(entry, key, name) for key, name in names.items()])
 
 
 class PickupSensor(RitmicEntity, SensorEntity):

@@ -4,7 +4,7 @@ from datetime import datetime
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, VILLAGES
+from .const import DOMAIN
 
 
 class RitmicEntity(CoordinatorEntity):
@@ -13,7 +13,7 @@ class RitmicEntity(CoordinatorEntity):
     def __init__(self, entry, key, name):
         super().__init__(entry.runtime_data)
         self.slug = entry.data["village"]
-        self.village = VILLAGES[self.slug]
+        self.village = self.coordinator.data["name"]
         self._attr_unique_id = f"{self.slug}_{key}"
         self._attr_name = name
         self._attr_device_info = DeviceInfo(

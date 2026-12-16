@@ -2,12 +2,18 @@
   "config": {
     "step": {
       "user": {
-        "title": "Ritmic Verești",
-        "description": "Select your village for the waste calendar and sensors.",
-        "data": {"village": "Village"}
+        "title": "Ritmic Suceava",
+        "description": "Choose a municipality. Where one schedule applies, it covers the entire municipality.",
+        "data": {"uat": "Municipality"}
+      },
+      "area": {"title": "Choose a locality", "data": {"village": "Locality"}},
+      "street": {
+        "title": "Suceava · houses only",
+        "description": "The older Ritmic street list only identifies wet household waste. Confirm the day with the operator.",
+        "data": {"village": "Street or landmark"}
       }
     },
-    "error": {"cannot_connect": "The schedule is unavailable or outdated. Try again later."},
-    "abort": {"already_configured": "This village is already configured."}
+    "error": {"cannot_connect": "The feed is unavailable or outdated. Try again later."},
+    "abort": {"already_configured": "This area is already configured.", "cannot_connect": "Could not load the area list."}
   }
 }
