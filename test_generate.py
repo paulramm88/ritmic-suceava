@@ -3,13 +3,41 @@ import unittest
 from datetime import datetime, timedelta
 
 from icalendar import Calendar
-from generate import build, calendar, dates, pattern
+from generate import AREAS, build, calendar, dates, pattern
+from county import LOT
 
 NOW = datetime.fromisoformat("2026-12-15T22:15:00+00:00")
 ROW = dict(type="Colectare", village="Verești", bins=["black"], body="Miercuri")
 
 
 class Tests(unittest.TestCase):
+    def test_county(self):
+        self.assertEqual(len({r[0] for r in LOT}), 29)
+        self.assertEqual(len(AREAS), 143)
+        for key, area in AREAS.items():
+            if area["uat"] == "Verești":
+                continue
+            feed = build([], key, NOW)
+            actual = set(feed["labels"])
+            if area["uat"] == "Suceava":
+                self.assertEqual(actual, {"wet"})
+            else:
+                self.assertEqual(actual - {"green"}, {"black", "blue", "yellow"})
+                self.assertEqual("green" in actual, area["uat"] in {"Liteni", "Salcea"})
+            self.assertTrue(all(p["scope"] == ("point" if p["bins"] == ["green"] else "door")
+                                for p in feed["pickups"]))
+
+    def test_distinct_routes(self):
+        def first(slug, key):
+            return next(p["date"] for p in build([], slug, NOW)["pickups"] if key in p["bins"])
+        self.assertEqual(first("prelipca", "black"), "2026-12-22")
+        self.assertEqual(first("salcea", "black"), "2026-12-16")
+        self.assertEqual(first("plopeni", "black"), "2026-12-17")
+        self.assertEqual(first("mihoveni", "blue"), "2026-12-29")
+        self.assertEqual(first("sfantu-ilie", "blue"), "2026-12-17")
+        self.assertEqual(first("liteni", "green"), "2026-12-19")
+        self.assertEqual(first("suceava-depoului", "wet"), "2026-12-21")
+
     def test_timezone_and_privacy(self):
         rows = [dict(ROW, phone="PRIVATE", title="PRIVATE"),
                 dict(ROW, street="Viitorului", bins=["blue"]),

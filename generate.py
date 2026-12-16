@@ -1,4 +1,6 @@
-"""Build the read-only public collection feeds from the anonymous Verești service."""
+"""Build read-only public household feeds for Ritmic in Suceava county."""
+from html import escape
+from county import areas, GLASS
 import json
 import re
 import unicodedata
@@ -11,11 +13,11 @@ from icalendar import Calendar, Event
 
 SOURCE = "https://veresti.pauldunraid.ro/api/state"
 ZONE = ZoneInfo("Europe/Bucharest")
-VILLAGES = {"veresti": "Verești", "bursuceni": "Bursuceni",
-            "corocaiesti": "Corocăiești", "hancea": "Hancea"}
+AREAS = areas()
 DAYS = ("luni", "marti", "miercuri", "joi", "vineri", "sambata", "duminica")
 BINS = {"black": "Neagră · reziduale", "blue": "Albastră · hârtie și carton",
-        "yellow": "Galbenă · plastic și metal", "green": "Verde · sticlă la punct"}
+        "yellow": "Galbenă · plastic și metal", "green": "Verde · sticlă la punct",
+        "wet": "Deșeuri menajere · fracția umedă"}
 HORIZON = 120
 
 
@@ -72,7 +74,12 @@ def dates(row, start):
 
 
 def build(items, slug, now):
-    village = VILLAGES[slug]
+    area = AREAS[slug]
+    village = area["name"]
+    if area["rules"] is not None:
+        items = [dict(type="Colectare", village=village, body=body, bins=bins,
+                      collectionScope="point" if bins == ["green"] else "door")
+                 for body, bins in area["rules"]]
     start = now.astimezone(ZONE).date()
     pickups = []
     for row in items:
@@ -94,12 +101,16 @@ def build(items, slug, now):
     return {"version": 1, "village": village, "timezone": ZONE.key,
             "generated_at": now.astimezone(UTC).isoformat(timespec="seconds"),
             "through": (start + timedelta(days=HORIZON - 1)).isoformat(),
-            "labels": BINS, "pickups": pickups}
+            "uat": area["uat"], "id": slug, "source": area["source"],
+            "point_source": GLASS.get(area["uat"], (None, area["source"]))[1]
+                if any(p["scope"] == "point" for p in pickups) else None,
+            "labels": {b: label for b, label in BINS.items() if any(b in p["bins"] for p in pickups)},
+            "pickups": pickups}
 
 
 def calendar(feed, slug, scope):
     cal = Calendar()
-    cal.add("prodid", "-//Ritmic Veresti//Colectare//RO")
+    cal.add("prodid", "-//Ritmic Suceava//Colectare//RO")
     cal.add("version", "2.0")
     cal.add("x-wr-calname", f"Ritmic · {feed['village']} · " +
             ("Gospodării" if scope == "door" else "Puncte de colectare"))
@@ -123,25 +134,44 @@ def calendar(feed, slug, scope):
     return cal.to_ical()
 
 
-def generate():
-    items = fetch_items()
-    now = datetime.now(UTC)
-    feeds = {slug: build(items, slug, now) for slug in VILLAGES}
-    target = Path("public/v1")
+def write_feeds(feeds, now, target):
     target.mkdir(parents=True, exist_ok=True)
     links = []
+    catalog = []
     for slug, feed in feeds.items():
         (target / f"{slug}.json").write_text(json.dumps(feed, ensure_ascii=False, indent=2)
                                              + "\n", encoding="utf-8")
-        for scope, suffix in (("door", ""), ("point", "-punct")):
-            (target / f"{slug}{suffix}.ics").write_bytes(calendar(feed, slug, scope))
-        links.append(f'<tr><th>{feed["village"]}</th><td><a href="v1/{slug}.ics">Gospodării</a></td>'
-                     f'<td><a href="v1/{slug}-punct.ics">Sticlă</a></td>'
+        (target / f"{slug}.ics").write_bytes(calendar(feed, slug, "door"))
+        point = target / f"{slug}-punct.ics"
+        glass = "—"
+        if feed["point_source"]:
+            point.write_bytes(calendar(feed, slug, "point"))
+            glass = f'<a href="v1/{slug}-punct.ics">Sticlă</a>'
+        else:
+            point.unlink(missing_ok=True)
+        name, uat = feed["village"], feed["uat"]
+        catalog.append({"id": slug, "name": name, "uat": uat, "bins": list(feed["labels"]),
+                        "source": feed["source"], "point_source": feed["point_source"]})
+        description = "Fracție umedă" if uat == "Suceava" else "La poartă"
+        label = name if name == uat or uat == "Suceava" else f"{name} · {uat}"
+        links.append(f'<tr data-uat="{escape(uat)}"><th scope="row">{escape(label)}</th>'
+                     f'<td><a href="v1/{slug}.ics">{description}</a></td><td>{glass}</td>'
                      f'<td><a href="v1/{slug}.json">JSON</a></td></tr>')
+    (target / "index.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2)
+                                       + "\n", encoding="utf-8")
+    options = "".join(f'<option>{escape(uat)}</option>' for uat in
+                      dict.fromkeys(entry["uat"] for entry in catalog))
     page = Path("index.html").read_text(encoding="utf-8")
-    page = page.replace("<!-- feeds -->", "\n".join(links)).replace(
+    page = page.replace("<!-- options -->", options).replace("<!-- feeds -->", "\n".join(links)).replace(
         "<!-- updated -->", now.astimezone(ZONE).strftime("%d.%m.%Y, %H:%M"))
     (target.parent / "index.html").write_text(page, encoding="utf-8")
+
+
+def generate():
+    now = datetime.now(UTC)
+    items = fetch_items()
+    feeds = {slug: build(items, slug, now) for slug in AREAS}
+    write_feeds(feeds, now, Path("public/v1"))
 
 
 if __name__ == "__main__":

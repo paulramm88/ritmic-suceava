@@ -2,7 +2,7 @@ name: Publicare program
 on:
   push:
     branches: [main]
-    paths: [generate.py, index.html, requirements.txt, .github/workflows/pages.yml, test_generate.py]
+    paths: [generate.py, county.py, streets.json, index.html, requirements.txt, .github/workflows/pages.yml, test_generate.py]
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:

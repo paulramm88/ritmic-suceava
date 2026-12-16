@@ -1,0 +1,23 @@
+name: Verificare grafice Ritmic
+on:
+  push:
+    branches: [main]
+    paths: [county.py, streets.json, audit_sources.py, .github/workflows/audit.yml]
+  schedule:
+    - cron: '37 7 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: python -m pip install pypdf==7.4.0
+      - run: python audit_sources.py
