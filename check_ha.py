@@ -7,6 +7,7 @@ import tempfile
 
 from homeassistant import bootstrap, loader
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 DOMAIN = "ritmic_veresti"
 
@@ -66,7 +67,9 @@ async def check(folder):
             await hass.async_block_till_done()
             entry = result["result"]
             assert entry.state.value == "loaded", entry.state
-            sensors = [s for s in hass.states.async_all("sensor") if "ritmic" in s.entity_id]
+            entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+            sensors = [hass.states.get(e.entity_id) for e in entities if e.domain == "sensor"]
+            assert len([e for e in entities if e.domain == "calendar"]) == 1
             print(uat, [(s.entity_id, s.state) for s in sensors])
             assert len(sensors) == count
             assert all(date.fromisoformat(s.state) for s in sensors)

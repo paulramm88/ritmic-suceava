@@ -1,49 +1,60 @@
-# Ritmic Verești
+# Ritmic Suceava
 
-Programul de ridicare a deșeurilor pentru gospodăriile din Verești, Bursuceni, Corocăiești și Hancea. Proiect comunitar independent care folosește programul public din [aplicația Verești](https://veresti.pauldunraid.ro/mobil#deseuri).
+Calendare de colectare pentru gospodării, API JSON și integrare comunitară pentru Home Assistant. [Caută programul după comună, oraș, sat sau stradă](https://paulramm88.github.io/ritmic-veresti/).
+
+**Acoperire** · 29 de comune și orașe din lotul 2 Moara, plus străzile din graficul separat al municipiului Suceava. Restul județului are și alți operatori. Sunt disponibile 143 de selecții, fiecare cu calendar și fișier JSON.
 
 ## Instalare prin HACS
 
-1. În HACS deschide meniul **⋮ → Custom repositories**. Adaugă `https://github.com/paulramm88/ritmic-veresti` cu tipul **Integration**, apoi apasă **Add**.
-2. Caută **Ritmic Verești**, alege **Download** și repornește Home Assistant.
-3. În **Settings → Devices & services → Add integration** caută **Ritmic Verești** și alege satul. Poți repeta pasul pentru alt sat.
+1. În **HACS → ⋮ → Custom repositories** adaugă `https://github.com/paulramm88/ritmic-veresti` cu tipul **Integration** și apasă **Add**.
+2. Caută **Ritmic Suceava**, apasă **Download** și repornește Home Assistant.
+3. În **Settings → Devices & services → Add integration** caută **Ritmic Suceava**. Alege comuna sau orașul. Dacă există mai multe trasee, alege satul sau strada.
+4. Pentru altă zonă, adaugă încă o instanță din aceeași integrare.
 
-Integrarea citește o dată pe oră doar fișierul JSON al satului ales. Primești un calendar cu evenimente de o zi întreagă la poartă și cinci senzori de dată. Unul indică următoarea ridicare la poartă, iar ceilalți corespund recipientelor negru, albastru, galben și verde. Atributul `pubele` arată ce se ridică în ziua indicată. Data de azi rămâne vizibilă până la miezul nopții în România. Dacă sincronizarea sursei este mai veche de 48 de ore, entitățile devin indisponibile la verificare.
+**Trecerea de la Ritmic Verești 1.0** · Actualizează din HACS și repornește Home Assistant. Se păstrează depozitul, domeniul intern `ritmic_veresti`, adresele celor patru sate, configurațiile și identificatorii entităților. Nu șterge integrarea existentă.
 
-Pentru o atenționare în seara dinainte, creează o automatizare cu declanșatorul **Calendar**, selectează calendarul „Colectare la poartă” și setează declanșarea cu 5 ore înainte de început. În fusul orar Europe/Bucharest aceasta înseamnă ora 19:00. Alege acțiunea de notificare pentru telefonul tău și folosește mesajul `Mâine se ridică {{ trigger.calendar_event.summary }}.`
+Primești calendarul ridicărilor de la poartă, un senzor pentru următoarea ridicare și senzori de dată pentru fracțiile cunoscute în zona aleasă. Atributul `pubele` indică recipientele din ziua respectivă. Punctele pentru sticlă sunt separate de calendarul de la poartă. Ziua de azi rămâne vizibilă până la miezul nopții în România.
+
+Pentru un memento la ora 19 în seara dinainte, creează o automatizare cu declanșatorul **Calendar**, selectează calendarul „Colectare la poartă” și setează declanșarea cu 5 ore înainte de început. Folosește fusul Europe/Bucharest, alege acțiunea de notificare pentru telefonul tău și introdu mesajul `Mâine se ridică {{ trigger.calendar_event.summary }}.`
+
+## Surse și limite
+
+| Zonă | Program disponibil |
+|---|---|
+| [Lotul 2 Moara · grafic Ritmic](https://esitreabata.ro/estt2/wp-content/uploads/2025/05/GraficColectare_DeseuriMunicipale.pdf) | Reziduale, hârtie/carton și plastic/metal. Calendarul comun al unei comune se aplică și satelor sale. Salcea, Ipotești, Șcheia și Verești au selecții separate. |
+| [Comuna Verești](https://veresti.pauldunraid.ro/mobil#deseuri) | Aplicația Verești furnizează programul cu modificări, anulări și ridicări suplimentare, inclusiv traseul confirmat local pentru Hancea. |
+| [Municipiul Suceava · tabel Ritmic](https://ritmic-com.ro/program-colectare-deseuri-urban-municipiul-suceava/) | 101 străzi și repere distincte pentru case. Ambele coloane indică fracția umedă. [Graficul PDF](https://ritmic-com.ro/wp-content/uploads/2021/12/Program-colectare-deseuri-urban-Municipiul-Suceava.xlsx-Sheet3.pdf) datează din 2021. Confirmă ziua cu operatorul înainte de a te baza pe ea. |
+| Sticlă la punct | Calendare și senzori doar pentru comuna Verești, [Salcea](https://primariasalcea.ro/media/2025%20-%20Anunturi/03_Grafic%20UAT%20Salcea%20-%20ridicare%20de%C8%99euri.pdf) și [Liteni](https://primaria-liteni.ro/wp-content/uploads/2025/05/Grafic-colectare-deseuri.pdf). |
+
+Sunt excluse platformele de blocuri, firmele și campaniile speciale. Graficele regulate folosesc săptămâna ISO. Verifică separat anunțurile operatorului pentru sărbători și mutări temporare.
 
 ## Calendare fără HACS
 
-[Alege satul și copiază adresa calendarului sau a fișierului JSON](https://paulramm88.github.io/ritmic-veresti/).
-
-În Home Assistant, deschide **Settings → Devices & services → Add integration → Remote Calendar**. Copiază adresa calendarului pentru satul tău. Calendarul de la poartă include pubela neagră, albastră și galbenă. Sticla are calendar separat, la punctele de colectare.
-
-| Sat | La poartă | Sticlă la punct | API |
-|---|---|---|---|
-| Verești | [ICS](https://paulramm88.github.io/ritmic-veresti/v1/veresti.ics) | [ICS](https://paulramm88.github.io/ritmic-veresti/v1/veresti-punct.ics) | [JSON](https://paulramm88.github.io/ritmic-veresti/v1/veresti.json) |
-| Bursuceni | [ICS](https://paulramm88.github.io/ritmic-veresti/v1/bursuceni.ics) | [ICS](https://paulramm88.github.io/ritmic-veresti/v1/bursuceni-punct.ics) | [JSON](https://paulramm88.github.io/ritmic-veresti/v1/bursuceni.json) |
-| Corocăiești | [ICS](https://paulramm88.github.io/ritmic-veresti/v1/corocaiesti.ics) | [ICS](https://paulramm88.github.io/ritmic-veresti/v1/corocaiesti-punct.ics) | [JSON](https://paulramm88.github.io/ritmic-veresti/v1/corocaiesti.json) |
-| Hancea | [ICS](https://paulramm88.github.io/ritmic-veresti/v1/hancea.ics) | [ICS](https://paulramm88.github.io/ritmic-veresti/v1/hancea-punct.ics) | [JSON](https://paulramm88.github.io/ritmic-veresti/v1/hancea.json) |
-
-[Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) verifică în mod implicit calendarul o dată la 24 de ore. Dacă ai instalat deja integrarea prin HACS, adaugă separat doar calendarele suplimentare de care ai nevoie.
-
-## Date și limite
-
-Programul acoperă 120 de zile, în fusul Europe/Bucharest. Sunt incluse ridicările mutate sau suplimentare, iar cele anulate dispar. Săptămânile pare și impare urmează calendarul ISO. Programul satului Hancea pentru pubela neagră este confirmat local în aplicație. Nu se includ regulile specifice unei străzi, firmele și campaniile fără repartizare pe sate.
-
-GitHub Actions verifică sursa la fiecare șase ore. Dacă generarea eșuează, rămâne disponibilă ultima versiune publicată. Verifică data ultimei actualizări și anunțurile operatorului pentru schimbări de ultim moment. [GitHub poate opri rulările programate după 60 de zile de inactivitate](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). În acest caz, administratorul reactivează fluxul **Publicare program** din Actions.
+Din [pagina programelor](https://paulramm88.github.io/ritmic-veresti/) copiază adresa calendarului dorit. În Home Assistant mergi la **Settings → Devices & services → Add integration → Remote Calendar**. [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) verifică implicit calendarul o dată la 24 de ore.
 
 ## API v1
 
-Cereri GET fără autentificare la `https://paulramm88.github.io/ritmic-veresti/v1/{sat}.json`. Folosește `veresti`, `bursuceni`, `corocaiesti` sau `hancea`. Calendarele sunt disponibile la `{sat}.ics` și `{sat}-punct.ics` în același director.
+[Catalogul JSON](https://paulramm88.github.io/ritmic-veresti/v1/index.json) conține identificatorul `id`, numele, unitatea administrativă `uat`, recipientele și sursele fiecărei selecții. Toate adresele acceptă GET fără autentificare.
 
-- `generated_at` este momentul sincronizării în UTC. `through` este ultima zi acoperită, inclusiv.
+| Resursă | Exemplu |
+|---|---|
+| Program pe 120 de zile | [v1/mihoveni.json](https://paulramm88.github.io/ritmic-veresti/v1/mihoveni.json) |
+| Evenimente de o zi întreagă la poartă | [v1/prelipca.ics](https://paulramm88.github.io/ritmic-veresti/v1/prelipca.ics) |
+| Calendar la punct dacă există `point_source` | [v1/liteni-punct.ics](https://paulramm88.github.io/ritmic-veresti/v1/liteni-punct.ics) |
+| Stradă din municipiul Suceava | [v1/suceava-depoului.json](https://paulramm88.github.io/ritmic-veresti/v1/suceava-depoului.json) |
+| Programul inițial Verești | [v1/veresti.json](https://paulramm88.github.io/ritmic-veresti/v1/veresti.json) |
+
+- `generated_at` este momentul generării în UTC. `through` este ultima zi acoperită, inclusiv.
 - `pickups` conține datele ordonate. Filtrează după ziua locală curentă și după `scope` (`door` sau `point`).
-- `bins` conține codurile recipientelor din `labels`. Două pubele pot fi ridicate împreună.
+- `bins` conține codurile din `labels`. Două pubele pot fi ridicate împreună. `wet` reprezintă fracția umedă din municipiu.
 - `change` poate fi `move`, `extra` sau `null`. Data este cea efectivă.
 
-## Dezvoltare
+## Actualizare și verificare
 
-Cu Python 3.14 într-un mediu virtual, rulează `python -m pip install -r requirements.txt`, apoi `python -m unittest test_generate` și `python generate.py`. Directorul `public/` conține fișierele pentru GitHub Pages. Generatorul citește anonim datele publice în memorie și exportă numai programul, fără textul liber al înregistrărilor.
+GitHub Actions regenerează fișierele la șase ore. Doar pentru comuna Verești se citesc în acel moment modificările din aplicația civică. Pentru restul zonelor se folosesc regulile verificate în depozit. Fluxul **Verificare grafice Ritmic** compară zilnic PDF-ul lotului 2 și tabelul municipal cu regulile salvate. Diferențele sau indisponibilitatea surselor semnalează o eroare în Actions și necesită verificare manuală. Generarea unui fișier nou nu confirmă că operatorul a actualizat graficul.
 
-Codul este distribuit sub [licența MIT](LICENSE). Programul de colectare provine din aplicația Verești.
+Home Assistant verifică fișierul zonei o dată pe oră. Dacă fișierul este mai vechi de 48 de ore, entitățile devin indisponibile la verificare. [GitHub poate opri rulările programate după 60 de zile de inactivitate](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). În acest caz, administratorul reactivează fluxurile din Actions.
+
+Pentru dezvoltare, cu Python 3.14 într-un mediu virtual, rulează `python -m pip install -r requirements.txt pypdf==7.4.0`, `python -m unittest test_generate`, `python audit_sources.py` și `python generate.py`. Directorul `public/` conține fișierele pentru GitHub Pages.
+
+Codul este distribuit sub [licența MIT](LICENSE). Proiect independent de operator și de primării.
