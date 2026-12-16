@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from icalendar import Calendar
 from generate import AREAS, build, build_feeds, calendar, dates, pattern
 from county import LOT
+from operators import coverage
 
 NOW = datetime.fromisoformat("2026-12-15T22:15:00+00:00")
 ROW = dict(type="Colectare", village="Verești", bins=["black"], body="Miercuri")
@@ -22,7 +23,13 @@ class Tests(unittest.TestCase):
 
     def test_county(self):
         self.assertEqual(len({r[0] for r in LOT}), 29)
-        self.assertEqual(len(AREAS), 143)
+        directory = coverage(AREAS)
+        self.assertEqual(len({r["id"] for r in directory}), 114)
+        self.assertEqual(sum(r["status"] == "published" for r in directory), 72)
+        self.assertEqual({slug for r in directory for slug in r["routes"]}, set(AREAS))
+        self.assertEqual(sum(a["operator"] == "Ritmic" for a in AREAS.values()), 143)
+        self.assertNotIn("bilca", AREAS)
+        self.assertNotIn("siret", AREAS)
         for key, area in AREAS.items():
             if area["uat"] == "Verești":
                 continue
@@ -30,11 +37,28 @@ class Tests(unittest.TestCase):
             actual = set(feed["labels"])
             if area["uat"] == "Suceava":
                 self.assertEqual(actual, {"wet"})
-            else:
+            elif area["operator"] == "Ritmic":
                 self.assertEqual(actual - {"green"}, {"black", "blue", "yellow"})
                 self.assertEqual("green" in actual, area["uat"] in {"Liteni", "Salcea"})
             self.assertTrue(all(p["scope"] == ("point" if p["bins"] == ["green"] else "door")
                                 for p in feed["pickups"]))
+
+    def test_new_operators(self):
+        def pickups(slug, key):
+            return [p["date"] for p in build([], slug, NOW)["pickups"] if key in p["bins"]]
+        self.assertEqual(pickups("vicovu-de-sus-laura", "black")[0], "2026-12-16")
+        self.assertEqual(pickups("vicovu-de-sus-est", "blue")[0], "2026-12-17")
+        self.assertEqual(pickups("falticeni-sucevei", "black")[0], "2026-12-21")
+        self.assertEqual(pickups("gura-humorului-sulina", "blue")[0], "2026-12-18")
+        self.assertEqual(pickups("gura-humorului-digului-vineri", "blue"), [])
+        self.assertEqual(pickups("vatra-dornei-chilia", "yellow")[0], "2026-12-18")
+        self.assertEqual(pickups("campulung-moldovenesc-deia", "green")[0], "2026-12-18")
+        self.assertEqual(pickups("pojorata", "blue")[:2], ["2026-12-29", "2027-01-12"])
+        self.assertEqual(pickups("dorna-candrenilor", "blue"), ["2026-12-18"])
+        self.assertEqual(pickups("dorna-candrenilor", "yellow"), [])
+        self.assertNotIn("2026-12-25", pickups("radauti-zona-5", "black"))
+        self.assertEqual(pickups("putna", "blue")[:2], ["2026-12-19", "2027-01-02"])
+        self.assertEqual(pickups("brodina", "blue")[:2], ["2026-12-26", "2027-01-09"])
 
     def test_distinct_routes(self):
         def first(slug, key):

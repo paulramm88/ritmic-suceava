@@ -60,12 +60,15 @@ def slugify(text):
 
 
 def areas():
+    from operators import additional_routes
+
     result = {}
 
     def add(key, name, uat, source, rules):
         if key in result:
             raise ValueError(f"Duplicate area {key}")
-        result[key] = dict(name=name, uat=uat, source=source, rules=rules)
+        result[key] = dict(name=name, uat=uat, source=source, rules=rules, operator="Ritmic",
+                           lot=None if uat == "Suceava" else 2)
 
     for uat, names, residual, recycling, parity in LOT:
         suffix = {"all": "", "even": " · Săptămâni pare", "odd": " · Săptămâni impare"}[parity]
@@ -84,4 +87,8 @@ def areas():
         for street in names:
             add("suceava-" + slugify(street), "Suceava · " + street, "Suceava",
                 CITY_URL, [(weekday, ["wet"])])
+    for key, route in additional_routes():
+        if key in result:
+            raise ValueError(f"Duplicate area {key}")
+        result[key] = route
     return dict(sorted(result.items(), key=lambda pair: (slugify(pair[1]["uat"]), pair[0])))

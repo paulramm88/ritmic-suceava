@@ -1,0 +1,156 @@
+"""Household routes by operator. Day numbers follow ISO weekdays, starting on Monday."""
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from county import WEEK, slugify
+
+ROOT = Path(__file__).parent
+MAP = "https://esitreabata.ro/grafic-de-colectare/"
+ROT = "https://rotmac.ro/program-colectare/"
+LOT1 = "https://www.monitorulsv.ro/comunicat-de-presa_d68093/"
+FRI = {1: "https://servicii.fritehnic.ro/wp-content/uploads/2025/05/grafic-colectare-lot-1-270525.pdf",
+       4: "https://servicii.fritehnic.ro/wp-content/uploads/2025/05/grafic-colectare-lot-4-270525.pdf"}
+CITY = {
+    "Fălticeni": ["https://www.falticeni.ro/wp-content/uploads/2026/05/grafic-de-colectare-REZIDUAL_UAT-Falticeni.pdf",
+                  "https://www.falticeni.ro/wp-content/uploads/2026/05/grafic_de_colectare_RECICLABIL_PM_HC_UAT_Falticeni.pdf"],
+    "Gura Humorului": ["https://primariagurahumorului.ro/wp-content/uploads/2026/03/Deseuri-reziduale.pdf",
+                       "https://primariagurahumorului.ro/wp-content/uploads/2026/03/Deseuri-reciclabile.pdf"],
+    "Câmpulung Moldovenesc": ["https://campulungmoldovenesc.ro/actualitate/2026-anunturi-salubrizarecolectarea-separat%C4%83-a-de%C8%99eurilor"],
+    "Vatra Dornei": ["https://primariavatradornei.ro/wp-content/uploads/2025/07/GRAFIC-DE-COLECTARE-DESEURI-%E2%80%93-MUNICIPIUL-VATRA-DORNEI.pdf"],
+}
+DIASIL = {
+    "Baia": "135", "Bogdănești": "13", "Boroaia": "123", "Cacica": "3",
+    "Capu Câmpului": "4", "Cornu Luncii": "135", "Dolhasca": "1234", "Dolhești": "13",
+    "Drăgușeni": "13", "Fântâna Mare": "2", "Forăști": "245", "Frasin": "345",
+    "Hârtop": "24", "Horodniceni": "245", "Mălini": "135", "Mănăstirea Humorului": "3",
+    "Ostra": "4", "Păltinoasa": "12", "Pârteștii de Jos": "5", "Poieni-Solca": "2",
+    "Preutești": "24", "Rădășeni": "24", "Râșca": "24", "Slatina": "12", "Solca": "4",
+    "Stulpicani": "134", "Vadu Moldovei": "45", "Valea Moldovei": "5",
+}
+# June 2025 is historical evidence only. Never expand these into recurring events.
+REFERENCE = {
+    1: {"Siret": None, "Milișăuți": 5, "Bălcăuți": 2, "Burla": 2, "Horodnic de Jos": 3,
+        "Calafindești": 2, "Grămești": 4, "Grănicești": 3, "Mușenița": 4, "Șerbăuți": 2,
+        "Arbore": 5, "Ulma": 5, "Zamostea": 1, "Gălănești": 1},
+    4: {"Moldovița": 5, "Vatra Moldoviței": 3, "Sadova": 3, "Vama": 5, "Frumosu": 2,
+        "Ciocănești": 3, "Fundu Moldovei": 3, "Breaza": 2, "Cârlibaba": 5,
+        "Moldova-Sulița": 2, "Izvoarele Sucevei": 1, "Iacobeni": 5, "Coșna": 2,
+        "Dorna Arini": 1, "Crucea": 5, "Poiana Stampei": 3, "Șaru Dornei": 1,
+        "Panaci": 3, "Broșteni": None},
+}
+TOWNS = {
+    "Vicovu de Jos": "https://www.primariavicovudejos.ro/",
+    "Bilca": "https://primaria-bilca.ro/",
+    "Frătăuții Noi": "https://www.primaria-fratautii-noi.ro/anunturi",
+    "Frătăuții Vechi": "https://www.primariafratautiivechi.ro/",
+    "Dornești": "https://primariadornesti.ro/toate-documentele/",
+    "Iaslovăț": "https://comunaiaslovat.ro/anunturi/",
+    "Satu Mare": "https://primariasatumaresv.ro/",
+    "Straja": "https://primariastrajasv.ro/documente/",
+    "Voitinel": "https://www.comunavoitinel.ro/",
+}
+BLACK = ["black"]
+BOTH = ["blue", "yellow"]
+
+
+def additional_routes():
+    def route(uat, operator, lot, source, rules, suffix="", **kwargs):
+        name = f"{uat} · {suffix}" if suffix else uat
+        return slugify(name), dict(name=name, uat=uat, operator=operator, lot=lot,
+                                   source=source, rules=rules, **kwargs)
+
+    for zone, day in [("Est", "Luni"), ("Centru-Plai", "Marți"), ("Laura", "Miercuri"),
+                      ("Bivolărie", "Vineri")]:
+        yield route("Vicovu de Sus", "Mitrofan", 1,
+                    "https://suceava-smartpress.ro/modificari-in-programul-de-colectare-a-deseurilor-la-vicovu-de-sus/",
+                    [(day, BLACK), ("Joi", ["blue"]), ("Vineri", ["yellow"])], zone,
+                    note="Program anunțat de primar în iunie 2025. Piața Centrală este exclusă.")
+
+    for uat, days in DIASIL.items():
+        for d in days:
+            day = WEEK[int(d)-1]
+            note = "Doar reziduale. Alternanța reciclării nu este confirmată."
+            if len(days) > 1:
+                note += " Selectează doar ziua traseului tău."
+            yield route(uat, "Diasil Service", 3, MAP, [(day, BLACK)],
+                        f"traseu {day.lower()}" if len(days) > 1 else "", note=note)
+
+    streets = json.loads((ROOT / "radauti.json").read_text(encoding="utf-8"))
+    for i, recycling in enumerate([3, 4, 5, 2, 1], 1):
+        zone = f"Zona {i}"
+        yield route("Rădăuți", "Rotmac-Eco", 1, ROT,
+                    [(WEEK[i-1], BLACK), (WEEK[recycling-1], BOTH)], zone, streets=streets[zone])
+    for uat, zone, black, recycling in [
+        ("Marginea", "Ceramica", 2, 5), ("Marginea", "Havris", 3, 5),
+        ("Marginea", "Satu Nou", 1, 5), ("Horodnic de Sus", "", 2, 3),
+        ("Sucevița", "", 2, 4), ("Volovăț", "", 4, 5),
+        ("Putna", "", 1, 6), ("Brodina", "", 1, 6),
+    ]:
+        day = WEEK[recycling-1]
+        rules = [(WEEK[black-1], BLACK)]
+        if uat in ("Brodina", "Putna"):
+            rules.append((day, BOTH, {"phase": int(uat == "Brodina")}))
+        else:
+            rules += [(day, ["blue"], {"phase": 0}), (day, ["yellow"], {"phase": 1})]
+        yield route(uat, "Rotmac-Eco", 1, ROT, rules, zone)
+
+    yield route("Pojorâta", "Fritehnic", 4,
+                "https://primariapojorata.ro/files/actualitateImagini/grafic-colectare-deseuri-decembrie-2026-pojorata.pdf",
+                [("Luni", BLACK), ("Marți", BOTH, {"anchor": "2026-12-01"}),
+                 ("Marți", ["green"], {"anchor": "2026-12-01"})],
+                note="De la 1 decembrie 2026. După decembrie se aplică ritmul anunțat de 14 zile.")
+    yield route("Dorna Candrenilor", "Fritehnic", 4,
+                "https://primaria-dornacandrenilor.ro/wp-content/uploads/2026/11/GRAFIC-DE-COLECTARE-DES%CC%A6EURI-%E2%80%93-COMUNA-DORNA-CANDRENILOR-LUNA-DECEMBRIE.pdf",
+                [("Marți", BLACK), ("Vineri", ["blue"], {"only": "2026-12-18"}),
+                 ("Vineri", ["yellow"], {"only": "2026-12-11"}),
+                 ("Vineri", ["green"], {"only": "2026-12-11"})],
+                note="Reziduale săptămânal. Reciclabile și sticlă doar la datele din decembrie 2026.")
+
+    for uat, groups in json.loads((ROOT / "cities.json").read_text(encoding="utf-8")).items():
+        streets = defaultdict(lambda: {"r": [], "b": []})
+        for key, names in groups.items():
+            for street in names:
+                streets[street][key[0]].append(int(key[1]))
+        diasil = uat in ("Fălticeni", "Gura Humorului")
+        for street, days in streets.items():
+            # Do not infer the recycling sector when the street appears on two routes.
+            for d in days["b"] or [None]:
+                rules = [(WEEK[d-1], BLACK)] if d else []
+                if uat == "Câmpulung Moldovenesc":
+                    rules += [("Joi", ["blue"]), ("Vineri", ["yellow"]), ("Vineri", ["green"])]
+                elif len(days["r"]) == 1:
+                    recycling = days["r"][0]
+                    if diasil:
+                        rules.append((WEEK[recycling-1], BOTH))
+                    else:
+                        rules += [(WEEK[recycling-1], ["blue"]), (WEEK[recycling+1], ["yellow"])]
+                suffix = street
+                note = ""
+                if len(days["b"]) > 1:
+                    suffix += " · " + WEEK[d-1].lower()
+                    note = "Stradă pe mai multe trasee. Verifică ziua pentru tronsonul tău."
+                if not d:
+                    note = "Doar reciclabile."
+                elif len(days["r"]) != 1 and uat != "Câmpulung Moldovenesc":
+                    note += " Doar reziduale."
+                yield route(uat, "Diasil Service" if diasil else "Fritehnic", 3 if diasil else 4,
+                            CITY[uat][0 if d else -1], rules, suffix, sources=CITY[uat], note=note.strip())
+
+
+def coverage(areas):
+    directory = {}
+    for slug, area in areas.items():
+        uat = area["uat"]
+        record = directory.setdefault(uat, dict(uat=uat, id=slugify(uat), lot=area["lot"],
+                                               operator=area["operator"], status="published", routes=[]))
+        record["routes"].append(slug)
+    for lot, members in REFERENCE.items():
+        for uat, day in members.items():
+            directory[uat] = dict(uat=uat, id=slugify(uat), lot=lot, operator="Fritehnic",
+                                  status="historical", routes=[], source=FRI[lot],
+                                  reference_month="2025-06", residual_weekday=day)
+    for uat, url in TOWNS.items():
+        directory[uat] = dict(uat=uat, id=slugify(uat), lot=1, operator="Mitrofan",
+                              status="pending", routes=[], source=LOT1, municipality=url)
+    return sorted(directory.values(), key=lambda row: row["id"])

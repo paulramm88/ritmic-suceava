@@ -1,6 +1,7 @@
-"""Build read-only public household feeds for Ritmic in Suceava county."""
+"""Build read-only public household feeds for Suceava county."""
 from html import escape
 from county import areas, GLASS
+from operators import coverage
 import json
 import re
 import unicodedata
@@ -73,13 +74,30 @@ def dates(row, start):
     return result
 
 
+def scheduled(day, rule, operator):
+    if operator == "Rotmac-Eco" and (day.month, day.day) in {
+        (4, 12), (4, 13), (6, 1), (8, 15), (12, 25)
+    }:
+        return False
+    if "phase" in rule:
+        june = date(day.year - int(day.month < 6), 6, 1)
+        return (day - june).days // 7 % 2 == rule["phase"]
+    if "anchor" in rule:
+        delta = (day - date.fromisoformat(rule["anchor"])).days
+        return delta >= 0 and delta % 14 == 0
+    if "only" in rule:
+        return day.isoformat() == rule["only"]
+    return True
+
+
 def build(items, slug, now):
     area = AREAS[slug]
     village = area["name"]
     if area["rules"] is not None:
         items = [dict(type="Colectare", village=village, body=body, bins=bins,
+                      schedule=extra[0] if extra else {},
                       collectionScope="point" if bins == ["green"] else "door")
-                 for body, bins in area["rules"]]
+                 for body, bins, *extra in area["rules"]]
     start = now.astimezone(ZONE).date()
     pickups = []
     for row in items:
@@ -93,6 +111,8 @@ def build(items, slug, now):
         if not bins or set(bins) != set(row["bins"]):
             raise ValueError("Recipient necunoscut")
         for day, change in dates(row, start).items():
+            if area["rules"] is not None and not scheduled(day, row["schedule"], area["operator"]):
+                continue
             pickups.append({"date": day.isoformat(), "scope": scope, "bins": bins,
                             "change": change})
     pickups.sort(key=lambda p: (p["date"], p["scope"], p["bins"]))
@@ -102,17 +122,22 @@ def build(items, slug, now):
             "generated_at": now.astimezone(UTC).isoformat(timespec="seconds"),
             "through": (start + timedelta(days=HORIZON - 1)).isoformat(),
             "uat": area["uat"], "id": slug, "source": area["source"],
+            **metadata(area),
             "point_source": GLASS.get(area["uat"], (None, area["source"]))[1]
                 if any(p["scope"] == "point" for p in pickups) else None,
             "labels": {b: label for b, label in BINS.items() if any(b in p["bins"] for p in pickups)},
             "pickups": pickups}
 
 
+def metadata(area):
+    return {k: area[k] for k in ("operator", "lot", "sources", "note", "streets") if k in area}
+
+
 def calendar(feed, slug, scope):
     cal = Calendar()
-    cal.add("prodid", "-//Ritmic Suceava//Colectare//RO")
+    cal.add("prodid", "-//Salubritate Suceava//Colectare//RO")
     cal.add("version", "2.0")
-    cal.add("x-wr-calname", f"Ritmic · {feed['village']} · " +
+    cal.add("x-wr-calname", f"{feed.get('operator', 'Ritmic')} · {feed['village']} · " +
             ("Gospodării" if scope == "door" else "Puncte de colectare"))
     for pickup in feed["pickups"]:
         if pickup["scope"] != scope:
@@ -136,9 +161,11 @@ def calendar(feed, slug, scope):
 
 def write_feeds(feeds, now, target):
     target.mkdir(parents=True, exist_ok=True)
-    links = []
+    links = {}
+    directory = coverage(AREAS)
     catalog = []
     for slug, feed in feeds.items():
+        feed = {**feed, **metadata(AREAS[slug])}
         (target / f"{slug}.json").write_text(json.dumps(feed, ensure_ascii=False, indent=2)
                                              + "\n", encoding="utf-8")
         (target / f"{slug}.ics").write_bytes(calendar(feed, slug, "door"))
@@ -151,18 +178,40 @@ def write_feeds(feeds, now, target):
             point.unlink(missing_ok=True)
         name, uat = feed["village"], feed["uat"]
         catalog.append({"id": slug, "name": name, "uat": uat, "bins": list(feed["labels"]),
+                        **metadata(AREAS[slug]),
                         "source": feed["source"], "point_source": feed["point_source"]})
         description = "Fracție umedă" if uat == "Suceava" else "La poartă"
-        label = name if name == uat or uat == "Suceava" else f"{name} · {uat}"
-        links.append(f'<tr data-uat="{escape(uat)}"><th scope="row">{escape(label)}</th>'
-                     f'<td><a href="v1/{slug}.ics">{description}</a></td><td>{glass}</td>'
-                     f'<td><a href="v1/{slug}.json">JSON</a></td></tr>')
+        label = name if name.startswith(uat) else f"{name} · {uat}"
+        details = escape(feed.get("note", ""))
+        if feed.get("streets"):
+            details += '<details><summary>Străzi</summary>' + escape(", ".join(feed["streets"])) + '</details>'
+        operator = escape(feed["operator"])
+        links[slug] = (f'<tr data-uat="{escape(uat)}" data-op="{operator}"><th scope="row">{escape(label)}'
+                       f'<small><a href="{escape(feed["source"])}">{operator}</a> {details}</small></th>'
+                       f'<td><a href="v1/{slug}.ics">{description}</a></td><td>{glass}</td>'
+                       f'<td><a href="v1/{slug}.json">JSON</a></td></tr>')
+    (target / "coverage.json").write_text(json.dumps(directory, ensure_ascii=False, indent=2)
+                                          + "\n", encoding="utf-8")
+    rows = []
+    for entry in directory:
+        if entry["routes"]:
+            rows.extend(links[key] for key in entry["routes"])
+            continue
+        uat, operator = escape(entry["uat"]), escape(entry["operator"])
+        info = "Fără grafic verificat"
+        if entry["status"] == "historical":
+            info = "Grafic expirat din iunie 2025"
+        source = escape(entry.get("municipality", entry["source"]))
+        rows.append(f'<tr data-uat="{uat}" data-op="{operator}"><th>{uat}'
+                    f'<small><a href="{source}">{operator}</a> · {info}</small></th>'
+                    '<td colspan="3">Program manual în HACS</td></tr>')
     (target / "index.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2)
                                        + "\n", encoding="utf-8")
-    options = "".join(f'<option>{escape(uat)}</option>' for uat in
-                      dict.fromkeys(entry["uat"] for entry in catalog))
+    options = "".join(f'<option>{escape(row["uat"])}</option>' for row in directory)
+    operators = "".join(f'<option>{escape(op)}</option>' for op in sorted({r["operator"] for r in directory}))
     page = Path("index.html").read_text(encoding="utf-8")
-    page = page.replace("<!-- options -->", options).replace("<!-- feeds -->", "\n".join(links)).replace(
+    page = page.replace("<!-- operators -->", operators)
+    page = page.replace("<!-- options -->", options).replace("<!-- feeds -->", "\n".join(rows)).replace(
         "<!-- updated -->", now.astimezone(ZONE).strftime("%d.%m.%Y, %H:%M"))
     (target.parent / "index.html").write_text(page, encoding="utf-8")
 
