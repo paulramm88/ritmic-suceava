@@ -6,12 +6,14 @@ Calendare de colectare pentru gospodării, API JSON și integrare comunitară pe
 
 ## Instalare prin HACS
 
-1. În **HACS → ⋮ → Custom repositories** adaugă `https://github.com/paulramm88/ritmic-suceava` cu tipul **Integration** și apasă **Add**.
-2. Caută **Ritmic Suceava**, apasă **Download** și repornește Home Assistant.
+1. [Deschide Ritmic Suceava în HACS sau Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=paulramm88&repository=ritmic-suceava&category=integration). Dacă ți se cere, confirmă adăugarea depozitului și conectează contul GitHub.
+2. Descarcă **Ritmic Suceava** și repornește Home Assistant.
 3. În **Settings → Devices & services → Add integration** caută **Ritmic Suceava**. Alege comuna sau orașul. Dacă există mai multe trasee, alege satul sau strada.
 4. Pentru altă zonă, adaugă încă o instanță din aceeași integrare.
 
-**Trecerea de la `ritmic-veresti` la `ritmic-suceava`** · Pentru Ritmic actualizează integrarea în HACS la 2.0.1 sau mai recentă și repornește Home Assistant. Dacă actualizarea nu apare, verifică în HACS adresa depozitului de la pasul 1. Păstrează intrarea existentă din Home Assistant. Domeniul intern `ritmic_veresti` și identificatorii entităților sunt aceiași.
+Dacă linkul nu se deschide, folosește **Settings → Marketplace → Add from link** sau **HACS → ⋮ → Custom repositories**. Introdu `https://github.com/paulramm88/ritmic-suceava` și alege tipul **Integration**.
+
+**Trecerea de la `ritmic-veresti` la `ritmic-suceava`** · Pentru Ritmic actualizează integrarea la 2.0.1 sau mai recentă și repornește Home Assistant. Dacă actualizarea nu apare, verifică adresa depozitului de mai sus. Păstrează intrarea existentă din Home Assistant. Domeniul intern `ritmic_veresti` și identificatorii entităților sunt aceiași.
 
 **Pentru abonamentele ICS și clienții API Ritmic** · Înlocuiește `/ritmic-veresti/v1/` cu `/ritmic-suceava/v1/` în adresele salvate. Numele fișierelor rămân aceleași. De exemplu, pentru Verești folosește [calendarul la poartă](https://paulramm88.github.io/ritmic-suceava/v1/veresti.ics) sau [programul JSON](https://paulramm88.github.io/ritmic-suceava/v1/veresti.json).
 
