@@ -4,7 +4,13 @@ from datetime import datetime
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from .const import BINS, DOMAIN
+
+
+def bin_label(key, scope):
+    if key == "green" and scope == "door":
+        return "Verde · sticlă la poartă"
+    return BINS[key]
 
 
 class RitmicEntity(CoordinatorEntity):

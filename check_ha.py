@@ -65,7 +65,9 @@ async def check(folder):
                                  ("Rădăuți", "radauti-zona-1/Campului", 4),
                                  ("Vicovu de Sus", "vicovu-de-sus-laura", 4),
                                  ("Pojorâta", None, 5), ("Baia", "baia-traseu-luni", 2),
-                                 ("Gura Humorului", "gura-humorului-sulina", 4)):
+                                 ("Gura Humorului", "gura-humorului-sulina", 4),
+                                 ("Bilca", None, 3), ("Grănicești", None, 5),
+                                 ("Panaci", None, 2), ("Calafindești", None, 5)):
             result = await configure(uat, slug)
             assert result["type"] == "create_entry", result
             await hass.async_block_till_done()
@@ -77,8 +79,17 @@ async def check(folder):
             print(uat, [(s.entity_id, s.state) for s in sensors])
             assert len(sensors) == count
             assert all(date.fromisoformat(s.state) for s in sensors)
+            if uat == "Bilca":
+                assert any("Verde · sticlă la poartă" in s.attributes["pubele"] for s in sensors)
+                entity_id = next(e.entity_id for e in entities if e.domain == "calendar")
+                response = await hass.services.async_call(
+                    "calendar", "get_events", {"entity_id": entity_id, "start_date_time": now.isoformat(),
+                    "end_date_time": (now + timedelta(days=40)).isoformat()},
+                    blocking=True, return_response=True,
+                )
+                assert any("sticlă la poartă" in e["summary"] for e in response[entity_id]["events"])
             assert await hass.config_entries.async_unload(entry.entry_id)
-        for uat in ("Bilca", "Siret"):
+        for uat in ("Frătăuții Noi", "Siret"):
             form = await configure(uat)
             assert form["step_id"] == "manual"
             anchor = (now.date() + timedelta(days=2)).isoformat()

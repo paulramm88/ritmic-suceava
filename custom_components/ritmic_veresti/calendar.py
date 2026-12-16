@@ -3,8 +3,7 @@ from datetime import timedelta
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 
-from .const import BINS
-from .entity import RitmicEntity
+from .entity import RitmicEntity, bin_label
 
 PARALLEL_UPDATES = 0
 
@@ -19,7 +18,7 @@ class HouseholdCalendar(RitmicEntity, CalendarEntity):
             if scope == "door":
                 yield CalendarEvent(
                     start=day, end=day + timedelta(days=1), location=self.village,
-                    summary=" / ".join(BINS[b] for b in bins),
+                    summary=" / ".join(bin_label(b, scope) for b in bins),
                     uid=f"{self.slug}-{day}-{'-'.join(bins)}",
                 )
 
