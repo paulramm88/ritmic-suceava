@@ -16,7 +16,7 @@ Dacă linkul nu se deschide, mergi la **Configurare → Marketplace** și caută
 
 Dacă formularul nu apare după instalare sau vrei să adaugi altă zonă, mergi la **Configurare → Dispozitive și servicii → Adaugă integrare** și caută **Ritmic Suceava**.
 
-**Trecerea de la `ritmic-veresti` la `ritmic-suceava`** · Pentru Ritmic actualizează integrarea la 2.0.1 sau mai recentă și repornește Home Assistant doar dacă ți se solicită. Dacă actualizarea nu apare, verifică adresa depozitului de mai sus. Păstrează intrarea existentă din Home Assistant. Domeniul intern `ritmic_veresti` și identificatorii entităților sunt aceiași.
+**Trecerea de la `ritmic-veresti` la `ritmic-suceava`** · Pentru Ritmic actualizează integrarea la 2.0.1 sau mai recentă și repornește Home Assistant pentru a aplica actualizarea. Dacă actualizarea nu apare, verifică adresa depozitului de mai sus. Păstrează intrarea existentă din Home Assistant. Domeniul intern `ritmic_veresti` și identificatorii entităților sunt aceiași.
 
 **Pentru abonamentele ICS și clienții API Ritmic** · Înlocuiește `/ritmic-veresti/v1/` cu `/ritmic-suceava/v1/` în adresele salvate. Numele fișierelor rămân aceleași. De exemplu, pentru Verești folosește [calendarul la poartă](https://paulramm88.github.io/ritmic-suceava/v1/veresti.ics) sau [programul JSON](https://paulramm88.github.io/ritmic-suceava/v1/veresti.json).
 
