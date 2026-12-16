@@ -70,6 +70,12 @@ def additional_routes():
                  ("Miercuri", ["green"], {"anchor": "2026-12-02"})],
                 published_through="2026-12-31",
                 note="După decembrie 2026 se continuă intervalul de 14 zile din grafic.")
+    yield route("Grămești", "Fritehnic", 1,
+                "https://www.facebook.com/photo/?fbid=122189114666709057",
+                [("Joi", BLACK), ("Luni", BOTH, {"anchor": "2026-11-02"}),
+                 ("Luni", ["green"], {"anchor": "2026-11-02"})],
+                published_through="2026-11-30",
+                note="După noiembrie 2026 se continuă intervalul de 14 zile din grafic.")
     yield route("Grănicești", "Fritehnic", 1,
                 "https://comunagranicesti.ro/wp-content/uploads/site/Anunturi/2026/Grafic%20de%20colectare%20de%C8%99euri%20luna%20decembrie%202026.pdf",
                 [("Miercuri", BLACK), ("Joi", ["blue"], {"anchor": "2026-12-03"}),
