@@ -1,9 +1,10 @@
 import json
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timedelta
 
 from icalendar import Calendar
-from generate import AREAS, build, calendar, dates, pattern
+from generate import AREAS, build, build_feeds, calendar, dates, pattern
 from county import LOT
 
 NOW = datetime.fromisoformat("2026-12-15T22:15:00+00:00")
@@ -11,6 +12,14 @@ ROW = dict(type="Colectare", village="Verești", bins=["black"], body="Miercuri"
 
 
 class Tests(unittest.TestCase):
+    def test_civic_outage_does_not_refresh_old_dates_or_stop_other_areas(self):
+        with patch("generate.fetch_items", side_effect=TimeoutError), patch(
+                "generate.previous_feed", return_value={"generated_at": "old"}) as cached, patch("builtins.print"):
+            feeds = build_feeds(NOW)
+        self.assertEqual(cached.call_count, 4)
+        self.assertEqual(feeds["hancea"]["generated_at"], "old")
+        self.assertEqual(feeds["moara"]["generated_at"], NOW.isoformat())
+
     def test_county(self):
         self.assertEqual(len({r[0] for r in LOT}), 29)
         self.assertEqual(len(AREAS), 143)

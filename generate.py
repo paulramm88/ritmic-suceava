@@ -167,10 +167,30 @@ def write_feeds(feeds, now, target):
     (target.parent / "index.html").write_text(page, encoding="utf-8")
 
 
+def previous_feed(slug):
+    url = f"https://paulramm88.github.io/ritmic-veresti/v1/{slug}.json"
+    with urlopen(url, timeout=15) as response:
+        feed = json.load(response)
+    if feed["id"] != slug or feed["village"] != AREAS[slug]["name"]:
+        raise ValueError("Wrong village in previous deployment")
+    return feed
+
+
+def build_feeds(now):
+    civic = [slug for slug, area in AREAS.items() if area["rules"] is None]
+    try:
+        items = fetch_items()
+        live = {slug: build(items, slug, now) for slug in civic}
+    except (OSError, ValueError, TypeError, KeyError):
+        # Never give a cached feed a fresh timestamp. HA enforces the original 48h limit.
+        print("::warning::Verești indisponibil. Se păstrează ultimele fișiere ale comunei.")
+        live = {slug: previous_feed(slug) for slug in civic}
+    return {slug: live[slug] if slug in live else build([], slug, now) for slug in AREAS}
+
+
 def generate():
     now = datetime.now(UTC)
-    items = fetch_items()
-    feeds = {slug: build(items, slug, now) for slug in AREAS}
+    feeds = build_feeds(now)
     write_feeds(feeds, now, Path("public/v1"))
 
 

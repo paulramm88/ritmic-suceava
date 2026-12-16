@@ -53,6 +53,8 @@ Din [pagina programelor](https://paulramm88.github.io/ritmic-veresti/) copiază 
 
 GitHub Actions regenerează fișierele la șase ore. Doar pentru comuna Verești se citesc în acel moment modificările din aplicația civică. Pentru restul zonelor se folosesc regulile verificate în depozit. Fluxul **Verificare grafice Ritmic** compară zilnic PDF-ul lotului 2 și tabelul municipal cu regulile salvate. Diferențele sau indisponibilitatea surselor semnalează o eroare în Actions și necesită verificare manuală. Generarea unui fișier nou nu confirmă că operatorul a actualizat graficul.
 
+Dacă aplicația Verești este indisponibilă, generatorul încearcă să păstreze ultimele patru fișiere JSON publicate pentru comună, cu data lor originală. Celelalte zone își pot actualiza calendarele independent. Dacă și recuperarea eșuează, versiunea publicată anterior rămâne online.
+
 Home Assistant verifică fișierul zonei o dată pe oră. Dacă fișierul este mai vechi de 48 de ore, entitățile devin indisponibile la verificare. [GitHub poate opri rulările programate după 60 de zile de inactivitate](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). În acest caz, administratorul reactivează fluxurile din Actions.
 
 Pentru dezvoltare, cu Python 3.14 într-un mediu virtual, rulează `python -m pip install -r requirements.txt pypdf==7.4.0`, `python -m unittest test_generate`, `python audit_sources.py` și `python generate.py`. Directorul `public/` conține fișierele pentru GitHub Pages.
