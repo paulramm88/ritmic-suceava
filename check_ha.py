@@ -67,7 +67,9 @@ async def check(folder):
                                  ("Pojorâta", None, 5), ("Baia", "baia-traseu-luni", 2),
                                  ("Gura Humorului", "gura-humorului-sulina", 4),
                                  ("Bilca", None, 3), ("Grănicești", None, 5),
-                                 ("Panaci", None, 2), ("Calafindești", None, 5)):
+                                 ("Panaci", None, 2), ("Calafindești", None, 5),
+                                 ("Siret", "siret-28-noiembrie", 5),
+                                 ("Milișăuți", None, 4), ("Broșteni", "brosteni-r3-cotargasi", 3)):
             result = await configure(uat, slug)
             assert result["type"] == "create_entry", result
             await hass.async_block_till_done()
@@ -93,7 +95,7 @@ async def check(folder):
                 )
                 assert any("sticlă la poartă" in e["summary"] for e in response[entity_id]["events"])
             assert await hass.config_entries.async_unload(entry.entry_id)
-        for uat in ("Frătăuții Noi", "Siret"):
+        for uat in ("Frătăuții Noi", "Iacobeni"):
             form = await configure(uat)
             assert form["step_id"] == "manual"
             anchor = (now.date() + timedelta(days=2)).isoformat()
