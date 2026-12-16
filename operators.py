@@ -69,23 +69,34 @@ def additional_routes():
                 "https://www.comunacalafindesti.ro/wp-content/uploads/2026/12/Grafic_colectare_deseuri_decembrie_2026.jpg",
                 [("Marți", BLACK), ("Miercuri", BOTH, {"anchor": "2026-12-02"}),
                  ("Miercuri", ["green"], {"anchor": "2026-12-02"})],
+                published_through="2026-12-31",
                 note="După decembrie 2026 se continuă intervalul de 14 zile din grafic.")
     yield route("Grănicești", "Fritehnic", 1,
                 "https://comunagranicesti.ro/wp-content/uploads/site/Anunturi/2026/Grafic%20de%20colectare%20de%C8%99euri%20luna%20decembrie%202026.pdf",
                 [("Miercuri", BLACK), ("Joi", ["blue"], {"anchor": "2026-12-03"}),
                  ("Joi", ["yellow"], {"anchor": "2026-12-10"}),
                  ("Joi", ["green"], {"anchor": "2026-12-10"})],
+                published_through="2026-12-31",
                 note="După decembrie 2026 se continuă alternanța de 14 zile din grafic.")
+    yield route("Fundu Moldovei", "Fritehnic", 4,
+                "https://www.facebook.com/photo/?fbid=3346394782417688",
+                [("Miercuri", BLACK), ("Joi", BOTH, {"only": "2026-12-10"}),
+                 ("Joi", BOTH, {"only": "2026-12-24"})],
+                published_through="2026-12-31", sources=[
+                    "https://www.facebook.com/photo/?fbid=3346394782417688", FRI[4]],
+                note="Reziduale miercurea în ambele grafice. După decembrie 2026 ziua este "
+                     "estimată. Reciclabile doar la datele din afiș.")
     yield route("Moldovița", "Fritehnic", 4,
                 "https://www.facebook.com/photo/?fbid=122186902436695805",
                 [("Luni", BLACK), ("Vineri", ["blue"], {"anchor": "2026-12-04"}),
                  ("Vineri", ["yellow"], {"only": "2026-12-11"}),
                  ("Vineri", ["green"], {"only": "2026-12-11"})],
+                published_through="2026-12-31",
                 note="Din decembrie 2026. Hârtie la 14 zile. Pentru plastic, metal și sticlă "
                      "graficul indică vineri sau sâmbătă, cu o singură dată precisă.")
     yield route("Panaci", "Fritehnic", 4,
                 "https://www.panaci.ro/grafic-colectare-deseuri-iulie-2026/",
-                [("Sâmbătă", BLACK)],
+                [("Sâmbătă", BLACK)], published_through="2026-07-31",
                 note="Reziduale sâmbăta conform graficului începând din iulie 2026. "
                      "Verifică eventualele schimbări. Reciclarea are doar date istorice.")
 
@@ -128,12 +139,14 @@ def additional_routes():
                 "https://primariapojorata.ro/files/actualitateImagini/grafic-colectare-deseuri-decembrie-2026-pojorata.pdf",
                 [("Luni", BLACK), ("Marți", BOTH, {"anchor": "2026-12-01"}),
                  ("Marți", ["green"], {"anchor": "2026-12-01"})],
+                published_through="2026-12-31",
                 note="De la 1 decembrie 2026. După decembrie se aplică ritmul anunțat de 14 zile.")
     yield route("Dorna Candrenilor", "Fritehnic", 4,
                 "https://primaria-dornacandrenilor.ro/wp-content/uploads/2026/11/GRAFIC-DE-COLECTARE-DES%CC%A6EURI-%E2%80%93-COMUNA-DORNA-CANDRENILOR-LUNA-DECEMBRIE.pdf",
                 [("Marți", BLACK), ("Vineri", ["blue"], {"only": "2026-12-18"}),
                  ("Vineri", ["yellow"], {"only": "2026-12-11"}),
                  ("Vineri", ["green"], {"only": "2026-12-11"})],
+                published_through="2026-12-31",
                 note="Reziduale săptămânal. Reciclabile și sticlă doar la datele din decembrie 2026.")
 
     for uat, groups in json.loads((ROOT / "cities.json").read_text(encoding="utf-8")).items():

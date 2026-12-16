@@ -117,8 +117,10 @@ def build(items, slug, now):
         for day, change in dates(row, start).items():
             if area["rules"] is not None and not scheduled(day, row["schedule"], area["operator"]):
                 continue
-            pickups.append({"date": day.isoformat(), "scope": scope, "bins": bins,
-                            "change": change})
+            pickup = {"date": day.isoformat(), "scope": scope, "bins": bins, "change": change}
+            if "published_through" in area:
+                pickup["projected"] = pickup["date"] > area["published_through"]
+            pickups.append(pickup)
     pickups.sort(key=lambda p: (p["date"], p["scope"], p["bins"]))
     if not any(p["scope"] == "door" for p in pickups):
         raise ValueError(f"Programul lipsește pentru {village}")
@@ -136,7 +138,8 @@ def build(items, slug, now):
 
 
 def metadata(area):
-    return {k: area[k] for k in ("operator", "lot", "sources", "note", "streets") if k in area}
+    return {k: area[k] for k in ("operator", "lot", "sources", "note", "streets",
+                                  "published_through") if k in area}
 
 
 def calendar(feed, slug, scope):
@@ -157,7 +160,10 @@ def calendar(feed, slug, scope):
         event.add("dtend", day + timedelta(days=1))
         event.add("location", feed["village"])
         event.add("transp", "TRANSPARENT")
-        event.add("summary", " / ".join(feed["labels"][b] for b in pickup["bins"]))
+        summary = " / ".join(feed["labels"][b] for b in pickup["bins"])
+        if pickup.get("projected"):
+            summary += " (estimare)"
+        event.add("summary", summary)
         if pickup["change"]:
             event.add("description", "Ridicare mutată" if pickup["change"] == "move"
                       else "Ridicare suplimentară")

@@ -25,12 +25,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(len({r[0] for r in LOT}), 29)
         directory = coverage(AREAS)
         self.assertEqual(len({r["id"] for r in directory}), 114)
-        self.assertEqual(len(AREAS), 561)
+        self.assertEqual(len(AREAS), 562)
         self.assertEqual({r["operator"] for r in directory},
                          {"Ritmic", "Fritehnic", "Rotmac-Eco", "Diasil Service", "Mitrofan"})
         self.assertTrue(all(bool(r["routes"]) == (r["status"] == "published") for r in directory))
         self.assertIn("FRUMOSU-1.pdf", next(r["source"] for r in directory if r["id"] == "frumosu"))
-        self.assertEqual(sum(r["status"] == "published" for r in directory), 77)
+        self.assertEqual(sum(r["status"] == "published" for r in directory), 78)
         self.assertEqual({slug for r in directory for slug in r["routes"]}, set(AREAS))
         self.assertEqual(sum(a["operator"] == "Ritmic" for a in AREAS.values()), 143)
         self.assertIn("bilca", AREAS)
@@ -62,6 +62,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(dates_for("moldovita", "black")[0], "2026-12-21")
         self.assertEqual(dates_for("moldovita", "yellow"), [])
         self.assertEqual(dates_for("panaci", "black")[0], "2026-12-19")
+        self.assertEqual(dates_for("fundu-moldovei", "blue"), ["2026-12-24"])
+        feed = build([], "fundu-moldovei", NOW)
+        self.assertTrue(all(p["projected"] == (p["date"] > "2026-12-31") for p in feed["pickups"]))
+        events = Calendar.from_ical(calendar(feed, "fundu-moldovei", "door")).walk("VEVENT")
+        self.assertTrue(all(("estimare" in e["summary"]) == (e["dtstart"].dt.year == 2027)
+                            for e in events))
 
     def test_new_operators(self):
         def pickups(slug, key):
