@@ -79,6 +79,8 @@ def scheduled(day, rule, operator):
         (4, 12), (4, 13), (6, 1), (8, 15), (12, 25)
     }:
         return False
+    if rule.get("first"):
+        return day.day <= 7
     if "phase" in rule:
         june = date(day.year - int(day.month < 6), 6, 1)
         return (day - june).days // 7 % 2 == rule["phase"]
@@ -105,6 +107,8 @@ def build(items, slug, now):
                 or row.get("village") not in (village, "Toată comuna")):
             continue
         scope = row.get("collectionScope", "door")
+        if area["rules"] is not None:
+            scope = row["schedule"].get("scope", scope)
         if scope not in ("door", "point"):
             continue
         bins = [key for key in BINS if key in row["bins"]]
@@ -125,7 +129,9 @@ def build(items, slug, now):
             **metadata(area),
             "point_source": GLASS.get(area["uat"], (None, area["source"]))[1]
                 if any(p["scope"] == "point" for p in pickups) else None,
-            "labels": {b: label for b, label in BINS.items() if any(b in p["bins"] for p in pickups)},
+            "labels": {b: ("Verde · sticlă la poartă" if b == "green" and any(
+                b in p["bins"] and p["scope"] == "door" for p in pickups) else label)
+                for b, label in BINS.items() if any(b in p["bins"] for p in pickups)},
             "pickups": pickups}
 
 
@@ -151,7 +157,7 @@ def calendar(feed, slug, scope):
         event.add("dtend", day + timedelta(days=1))
         event.add("location", feed["village"])
         event.add("transp", "TRANSPARENT")
-        event.add("summary", " / ".join(BINS[b] for b in pickup["bins"]))
+        event.add("summary", " / ".join(feed["labels"][b] for b in pickup["bins"]))
         if pickup["change"]:
             event.add("description", "Ridicare mutată" if pickup["change"] == "move"
                       else "Ridicare suplimentară")

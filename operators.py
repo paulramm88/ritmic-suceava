@@ -41,7 +41,6 @@ REFERENCE = {
 }
 TOWNS = {
     "Vicovu de Jos": "https://www.primariavicovudejos.ro/",
-    "Bilca": "https://primaria-bilca.ro/",
     "Frătăuții Noi": "https://www.primaria-fratautii-noi.ro/anunturi",
     "Frătăuții Vechi": "https://www.primariafratautiivechi.ro/",
     "Dornești": "https://primariadornesti.ro/toate-documentele/",
@@ -59,6 +58,36 @@ def additional_routes():
         name = f"{uat} · {suffix}" if suffix else uat
         return slugify(name), dict(name=name, uat=uat, operator=operator, lot=lot,
                                    source=source, rules=rules, **kwargs)
+
+    bilca = "https://primaria-bilca.ro/wp-content/uploads/2025/08/"
+    yield route("Bilca", "Mitrofan", 1, bilca + "ANUNT-COLECTARE-DESEURI.pdf",
+                [("Vineri", BLACK), ("Miercuri", ["green"], {"first": True, "scope": "door"})],
+                sources=[bilca + "ANUNT-COLECTARE-DESEURI.pdf", bilca + "Grafic-colectare-scaled.jpg"],
+                note="Grafic din 2025. Sticlă la poartă în prima miercuri a lunii. "
+                     "Lipsește reperul pentru alternanța hârtiei și plasticului.")
+    yield route("Calafindești", "Fritehnic", 1,
+                "https://www.comunacalafindesti.ro/wp-content/uploads/2026/12/Grafic_colectare_deseuri_decembrie_2026.jpg",
+                [("Marți", BLACK), ("Miercuri", BOTH, {"anchor": "2026-12-02"}),
+                 ("Miercuri", ["green"], {"anchor": "2026-12-02"})],
+                note="După decembrie 2026 se continuă intervalul de 14 zile din grafic.")
+    yield route("Grănicești", "Fritehnic", 1,
+                "https://comunagranicesti.ro/wp-content/uploads/site/Anunturi/2026/Grafic%20de%20colectare%20de%C8%99euri%20luna%20decembrie%202026.pdf",
+                [("Miercuri", BLACK), ("Joi", ["blue"], {"anchor": "2026-12-03"}),
+                 ("Joi", ["yellow"], {"anchor": "2026-12-10"}),
+                 ("Joi", ["green"], {"anchor": "2026-12-10"})],
+                note="După decembrie 2026 se continuă alternanța de 14 zile din grafic.")
+    yield route("Moldovița", "Fritehnic", 4,
+                "https://www.facebook.com/photo/?fbid=122186902436695805",
+                [("Luni", BLACK), ("Vineri", ["blue"], {"anchor": "2026-12-04"}),
+                 ("Vineri", ["yellow"], {"only": "2026-12-11"}),
+                 ("Vineri", ["green"], {"only": "2026-12-11"})],
+                note="Din decembrie 2026. Hârtie la 14 zile. Pentru plastic, metal și sticlă "
+                     "graficul indică vineri sau sâmbătă, cu o singură dată precisă.")
+    yield route("Panaci", "Fritehnic", 4,
+                "https://www.panaci.ro/grafic-colectare-deseuri-iulie-2026/",
+                [("Sâmbătă", BLACK)],
+                note="Reziduale sâmbăta conform graficului începând din iulie 2026. "
+                     "Verifică eventualele schimbări. Reciclarea are doar date istorice.")
 
     for zone, day in [("Est", "Luni"), ("Centru-Plai", "Marți"), ("Laura", "Miercuri"),
                       ("Bivolărie", "Vineri")]:
@@ -147,6 +176,8 @@ def coverage(areas):
         record["routes"].append(slug)
     for lot, members in REFERENCE.items():
         for uat, day in members.items():
+            if uat in directory:
+                continue
             source = FRI[lot]
             if uat == "Frumosu":
                 # The local sheet explicitly lists every Tuesday, unlike the lot table.
