@@ -26,6 +26,32 @@ Primești calendarul ridicărilor de la poartă, un senzor pentru următoarea ri
 
 Pentru un memento la ora 19 în seara dinainte, creează o automatizare cu declanșatorul **Calendar**, selectează calendarul „Colectare la poartă” și setează declanșarea cu 5 ore înainte de început. Folosește fusul Europe/Bucharest, alege acțiunea de notificare pentru telefonul tău și introdu mesajul `Mâine se ridică {{ trigger.calendar_event.summary }}.`
 
+## Card pentru dashboard
+
+Începând cu versiunea **2.1.0**, integrarea include cardul **Ritmic Suceava**. Nu trebuie să instalezi alte carduri sau să editezi fișiere YAML.
+
+<img src="docs/ritmic-card.png" width="366" alt="Exemplu pentru Corocăiești cu următoarea ridicare la poartă și datele pentru fiecare pubelă">
+
+1. Configurează cel puțin un traseu. Dacă ai actualizat integrarea, repornește Home Assistant. Reîncarcă pagina în browser sau redeschide aplicația.
+2. Deschide dashboardul dorit și alege **Modifică panou → Adaugă card**. Caută **Ritmic Suceava**.
+3. Alege localitatea sau traseul și salvează. Pentru un afișaj compact, bifează **Doar următoarea ridicare la poartă**.
+
+Cardul folosește senzorul **Următoarea ridicare la poartă**. Păstrează-l activ. Datele din listă sunt ordonate cronologic, iar sticla colectată la punct este marcată separat. Butonul din dreapta sus deschide calendarul traseului sau detaliile senzorului dacă acel calendar nu este disponibil.
+
+Pentru două trasee, adaugă câte un card pentru fiecare. Integrarea lasă neschimbate cardurile existente.
+
+<details>
+<summary>Exemplu YAML pentru Corocăiești</summary>
+
+```yaml
+type: custom:ritmic-suceava-card
+entity: sensor.ritmic_corocaiesti_urmatoarea_ridicare_la_poarta
+compact: false
+```
+
+Înlocuiește identificatorul cu cel al senzorului pentru traseul tău.
+</details>
+
 ## Surse și limite
 
 | Zonă | Program disponibil |

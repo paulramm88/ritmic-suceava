@@ -6,8 +6,10 @@ from pathlib import Path
 import tempfile
 
 from homeassistant import bootstrap, loader
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 DOMAIN = "ritmic_veresti"
 
@@ -18,7 +20,7 @@ async def check(folder):
     hass.config.skip_pip = True
     try:
         assert await bootstrap.async_from_config_dict(
-            {"homeassistant": {"time_zone": "Europe/Bucharest"},
+            {"homeassistant": {"time_zone": "Europe/Bucharest"}, "frontend": {},
              "http": {"server_host": "127.0.0.1"}}, hass
         )
         await hass.async_start()
@@ -42,6 +44,24 @@ async def check(folder):
         calendars = [s for s in hass.states.async_all("calendar") if "ritmic" in s.entity_id]
         print([(s.entity_id, s.state) for s in sensors + calendars])
         assert len(sensors) == 5 and len(calendars) == 1
+        modules = hass.data[DATA_EXTRA_MODULE_URL]
+        urls = [url for url in modules.urls if url.startswith("/ritmic_veresti/")]
+        assert len(urls) == 1, urls
+        async with async_get_clientsession(hass).get("http://127.0.0.1:8123" + urls[0]) as response:
+            assert response.status == 200 and "javascript" in response.content_type
+            assert await response.read() == Path("custom_components", DOMAIN, "ritmic-suceava-card.js").read_bytes()
+        print("Dashboard module loaded", urls[0])
+        def verify_card(sensors, count):
+            feeds = [s for s in sensors if "ritmic" in s.attributes]
+            assert len(feeds) == 1
+            data = feeds[0].attributes["ritmic"]
+            values = data["pickups"].values()
+            assert data["route"] and data["name"] and len(values) == count - 1
+            assert min(v["date"] for v in values if v["scope"] == "door") == feeds[0].state
+            assert sorted(v["date"] for v in values) == sorted(s.state for s in sensors if s != feeds[0])
+            return data
+
+        assert verify_card(sensors, 5)["pickups"]["green"]["scope"] == "point"
         for sensor in sensors:
             assert date.fromisoformat(sensor.state)
         assert calendars[0].attributes["all_day"]
@@ -72,6 +92,8 @@ async def check(folder):
             assert len([e for e in entities if e.domain == "calendar"]) == 1
             print(uat, [(s.entity_id, s.state) for s in sensors])
             assert len(sensors) == count
+            verify_card(sensors, count)
+            assert [url for url in modules.urls if url.startswith("/ritmic_veresti/")] == urls
             assert all(date.fromisoformat(s.state) for s in sensors)
             assert await hass.config_entries.async_unload(entry.entry_id)
     finally:

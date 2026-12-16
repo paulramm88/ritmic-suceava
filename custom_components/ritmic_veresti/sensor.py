@@ -36,9 +36,23 @@ class PickupSensor(RitmicEntity, SensorEntity):
     def extra_state_attributes(self):
         first = self.native_value
         bins = {b: scope for day, scope, group in self.upcoming() if day == first for b in group}
-        return {"pubele": [bin_label(b, bins[b]) for b in BINS if b in bins],
+        attrs = {"pubele": [bin_label(b, bins[b]) for b in BINS if b in bins],
                 "operator": self.coordinator.data["operator"],
                 "estimare": first in self.coordinator.data.get("projected", ()),
                 "sursa": self.coordinator.data["source"],
                 "observatii": self.coordinator.data["note"],
                 "actualizat": self.coordinator.data["generated"].isoformat()}
+        if self.key == "door":
+            # Keep all dates on one route, independent of entity IDs or custom names.
+            data = self.coordinator.data
+            pickups = {}
+            today = self.today
+            for day, scope, group in data["rows"]:
+                if day < today:
+                    continue
+                for key in group:
+                    if key not in pickups:
+                        pickups[key] = {"date": day.isoformat(), "scope": scope,
+                                        "estimated": day in data.get("projected", ())}
+            attrs["ritmic"] = {"route": self.slug, "name": self.village, "pickups": pickups}
+        return attrs

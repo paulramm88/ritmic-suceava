@@ -1,6 +1,7 @@
 {
   "domain": "ritmic_veresti",
   "name": "Ritmic Suceava",
+  "after_dependencies": ["frontend", "http"],
   "categories": [
     "local_services"
   ],
@@ -12,5 +13,5 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/paulramm88/ritmic-suceava/issues",
-  "version": "2.0.2"
+  "version": "2.1.0"
 }

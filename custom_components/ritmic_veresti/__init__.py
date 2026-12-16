@@ -1,6 +1,7 @@
 """Ritmic household collection schedules for Suceava county."""
 import logging
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 from aiohttp import ClientError
 from homeassistant.const import Platform
@@ -9,11 +10,31 @@ from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.loader import async_get_integration
+from homeassistant.setup import async_when_setup
 from homeassistant.util import dt as dt_util
 
 from .const import BASE, BINS, DOMAIN
 
 PLATFORMS = [Platform.SENSOR, Platform.CALENDAR]
+
+
+async def async_setup(hass, config):
+    """Offer the dashboard card once, even with multiple routes."""
+    async_when_setup(hass, "frontend", _register_card)
+    return True
+
+
+async def _register_card(hass, _component):
+    """Only serve the bundled, versioned module when the UI is enabled."""
+    from homeassistant.components.frontend import add_extra_js_url
+    from homeassistant.components.http import StaticPathConfig
+
+    version = (await async_get_integration(hass, DOMAIN)).version
+    url = f"/ritmic_veresti/ritmic-suceava-card-{version}.js"
+    module = Path(__file__).with_name("ritmic-suceava-card.js")
+    await hass.http.async_register_static_paths([StaticPathConfig(url, str(module), True)])
+    add_extra_js_url(hass, url)
 
 
 async def fetch_feed(hass, village):
