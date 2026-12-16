@@ -67,7 +67,7 @@ def read_city(text):
 
 
 def read(url):
-    with urlopen(Request(url, headers={"User-Agent": "Ritmic-Suceava/1.1 contact github.com/paulramm88/ritmic-veresti"}), timeout=45) as response:
+    with urlopen(Request(url, headers={"User-Agent": "Ritmic-Suceava/2.0.1 contact github.com/paulramm88/ritmic-suceava"}), timeout=45) as response:
         return response.read()
 
 

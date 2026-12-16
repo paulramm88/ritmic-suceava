@@ -23,7 +23,7 @@ HORIZON = 120
 
 def fetch_items():
     request = Request(SOURCE, headers={"Accept": "application/json",
-                                      "User-Agent": "Ritmic-Veresti/1.0 (Home Assistant calendar)"})
+                                      "User-Agent": "Ritmic-Suceava/2.0.1 (Home Assistant calendar)"})
     with urlopen(request, timeout=30) as response:
         payload = json.load(response)
     return payload["data"]["items"]
@@ -174,7 +174,7 @@ def write_feeds(feeds, now, target):
 
 
 def previous_feed(slug):
-    url = f"https://paulramm88.github.io/ritmic-veresti/v1/{slug}.json"
+    url = f"https://paulramm88.github.io/ritmic-suceava/v1/{slug}.json"
     with urlopen(url, timeout=15) as response:
         feed = json.load(response)
     if feed["id"] != slug or feed["village"] != AREAS[slug]["name"]:

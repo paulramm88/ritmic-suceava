@@ -1,17 +1,19 @@
 # Ritmic Suceava
 
-Calendare de colectare pentru gospodării, API JSON și integrare comunitară pentru Home Assistant. [Caută programul după comună, oraș, sat sau stradă](https://paulramm88.github.io/ritmic-veresti/).
+Calendare de colectare pentru gospodării, API JSON și integrare comunitară pentru Home Assistant. [Caută programul după comună, oraș, sat sau stradă](https://paulramm88.github.io/ritmic-suceava/).
 
 **Acoperire** · 29 de comune și orașe din lotul 2 Moara, plus străzile din graficul separat al municipiului Suceava. Restul județului are și alți operatori. Sunt disponibile 143 de selecții, fiecare cu calendar și fișier JSON.
 
 ## Instalare prin HACS
 
-1. În **HACS → ⋮ → Custom repositories** adaugă `https://github.com/paulramm88/ritmic-veresti` cu tipul **Integration** și apasă **Add**.
+1. În **HACS → ⋮ → Custom repositories** adaugă `https://github.com/paulramm88/ritmic-suceava` cu tipul **Integration** și apasă **Add**.
 2. Caută **Ritmic Suceava**, apasă **Download** și repornește Home Assistant.
 3. În **Settings → Devices & services → Add integration** caută **Ritmic Suceava**. Alege comuna sau orașul. Dacă există mai multe trasee, alege satul sau strada.
 4. Pentru altă zonă, adaugă încă o instanță din aceeași integrare.
 
-**Actualizare la 2.0.0 pentru Ritmic** · Actualizează din HACS și repornește Home Assistant. Integrarea păstrează domeniul `ritmic_veresti`, identificatorii entităților și adresele Ritmic. Poți păstra configurația existentă pentru Ritmic.
+**Trecerea de la `ritmic-veresti` la `ritmic-suceava`** · Pentru Ritmic actualizează integrarea în HACS la 2.0.1 sau mai recentă și repornește Home Assistant. Dacă actualizarea nu apare, verifică în HACS adresa depozitului de la pasul 1. Păstrează intrarea existentă din Home Assistant. Domeniul intern `ritmic_veresti` și identificatorii entităților sunt aceiași.
+
+**Pentru abonamentele ICS și clienții API Ritmic** · Înlocuiește `/ritmic-veresti/v1/` cu `/ritmic-suceava/v1/` în adresele salvate. Numele fișierelor rămân aceleași. De exemplu, pentru Verești folosește [calendarul la poartă](https://paulramm88.github.io/ritmic-suceava/v1/veresti.ics) sau [programul JSON](https://paulramm88.github.io/ritmic-suceava/v1/veresti.json).
 
 **Pentru ceilalți operatori și programul manual din 1.2.x** · Instalează separat [Salubritate Suceava](https://github.com/paulramm88/salubritate-suceava). Aceste intrări nu mai funcționează în Ritmic Suceava 2.0.0. Notează datele manuale înainte de actualizare, configurează zona în noua integrare și verifică automatizările înainte să dezactivezi intrarea veche. Entitățile nu se transferă automat. Pentru JSON și ICS, înlocuiește `/ritmic-veresti/v1/` cu `/salubritate-suceava/v1/` în adresele celorlalți operatori, păstrând numele fișierului.
 
@@ -32,21 +34,21 @@ Sunt excluse platformele de blocuri, firmele și campaniile speciale. Graficele 
 
 ## Calendare fără HACS
 
-Din [pagina programelor](https://paulramm88.github.io/ritmic-veresti/) copiază adresa calendarului dorit. În Home Assistant mergi la **Settings → Devices & services → Add integration → Remote Calendar**. [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) verifică implicit calendarul o dată la 24 de ore.
+Din [pagina programelor](https://paulramm88.github.io/ritmic-suceava/) copiază adresa calendarului dorit. În Home Assistant mergi la **Settings → Devices & services → Add integration → Remote Calendar**. [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) verifică implicit calendarul o dată la 24 de ore.
 
 ## API v1
 
-[Directorul Ritmic](https://paulramm88.github.io/ritmic-veresti/v1/coverage.json) listează cele 30 de unități administrative și traseele lor. Câmpul `lot` este 2 pentru zona Moara și nul pentru municipiul Suceava.
+[Directorul Ritmic](https://paulramm88.github.io/ritmic-suceava/v1/coverage.json) listează cele 30 de unități administrative și traseele lor. Câmpul `lot` este 2 pentru zona Moara și nul pentru municipiul Suceava.
 
-[Catalogul JSON](https://paulramm88.github.io/ritmic-veresti/v1/index.json) conține identificatorul `id`, numele, unitatea administrativă `uat`, recipientele și sursele fiecărei selecții. Toate adresele acceptă GET fără autentificare.
+[Catalogul JSON](https://paulramm88.github.io/ritmic-suceava/v1/index.json) conține identificatorul `id`, numele, unitatea administrativă `uat`, recipientele și sursele fiecărei selecții. Toate adresele acceptă GET fără autentificare.
 
 | Resursă | Exemplu |
 |---|---|
-| Program pe 120 de zile | [v1/mihoveni.json](https://paulramm88.github.io/ritmic-veresti/v1/mihoveni.json) |
-| Evenimente de o zi întreagă la poartă | [v1/prelipca.ics](https://paulramm88.github.io/ritmic-veresti/v1/prelipca.ics) |
-| Calendar la punct dacă există `point_source` | [v1/liteni-punct.ics](https://paulramm88.github.io/ritmic-veresti/v1/liteni-punct.ics) |
-| Stradă din municipiul Suceava | [v1/suceava-depoului.json](https://paulramm88.github.io/ritmic-veresti/v1/suceava-depoului.json) |
-| Programul inițial Verești | [v1/veresti.json](https://paulramm88.github.io/ritmic-veresti/v1/veresti.json) |
+| Program pe 120 de zile | [v1/mihoveni.json](https://paulramm88.github.io/ritmic-suceava/v1/mihoveni.json) |
+| Evenimente de o zi întreagă la poartă | [v1/prelipca.ics](https://paulramm88.github.io/ritmic-suceava/v1/prelipca.ics) |
+| Calendar la punct dacă există `point_source` | [v1/liteni-punct.ics](https://paulramm88.github.io/ritmic-suceava/v1/liteni-punct.ics) |
+| Stradă din municipiul Suceava | [v1/suceava-depoului.json](https://paulramm88.github.io/ritmic-suceava/v1/suceava-depoului.json) |
+| Programul inițial Verești | [v1/veresti.json](https://paulramm88.github.io/ritmic-suceava/v1/veresti.json) |
 
 - `generated_at` este momentul generării în UTC. `through` este ultima zi acoperită, inclusiv.
 - `pickups` conține datele ordonate. Filtrează după ziua locală curentă și după `scope` (`door` sau `point`).
