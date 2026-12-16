@@ -25,6 +25,11 @@ class Tests(unittest.TestCase):
         self.assertEqual(len({r[0] for r in LOT}), 29)
         directory = coverage(AREAS)
         self.assertEqual(len({r["id"] for r in directory}), 114)
+        self.assertEqual(len(AREAS), 556)
+        self.assertEqual({r["operator"] for r in directory},
+                         {"Ritmic", "Fritehnic", "Rotmac-Eco", "Diasil Service", "Mitrofan"})
+        self.assertTrue(all(bool(r["routes"]) == (r["status"] == "published") for r in directory))
+        self.assertIn("FRUMOSU-1.pdf", next(r["source"] for r in directory if r["id"] == "frumosu"))
         self.assertEqual(sum(r["status"] == "published" for r in directory), 72)
         self.assertEqual({slug for r in directory for slug in r["routes"]}, set(AREAS))
         self.assertEqual(sum(a["operator"] == "Ritmic" for a in AREAS.values()), 143)

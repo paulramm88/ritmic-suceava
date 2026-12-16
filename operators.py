@@ -147,8 +147,12 @@ def coverage(areas):
         record["routes"].append(slug)
     for lot, members in REFERENCE.items():
         for uat, day in members.items():
+            source = FRI[lot]
+            if uat == "Frumosu":
+                # The local sheet explicitly lists every Tuesday, unlike the lot table.
+                source = "https://comunafrumosu.ro/wp-content/uploads/2025/06/FRUMOSU-1.pdf"
             directory[uat] = dict(uat=uat, id=slugify(uat), lot=lot, operator="Fritehnic",
-                                  status="historical", routes=[], source=FRI[lot],
+                                  status="historical", routes=[], source=source,
                                   reference_month="2025-06", residual_weekday=day)
     for uat, url in TOWNS.items():
         directory[uat] = dict(uat=uat, id=slugify(uat), lot=1, operator="Mitrofan",
