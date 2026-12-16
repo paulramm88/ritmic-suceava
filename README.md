@@ -4,16 +4,19 @@ Calendare de colectare pentru gospodării, API JSON și integrare comunitară pe
 
 **Acoperire** · 29 de comune și orașe din lotul 2 Moara, plus străzile din graficul separat al municipiului Suceava. Restul județului are și alți operatori. Sunt disponibile 143 de selecții, fiecare cu calendar și fișier JSON.
 
-## Instalare prin HACS
+## Instalare prin Marketplace
 
-1. [Deschide Ritmic Suceava în HACS sau Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=paulramm88&repository=ritmic-suceava&category=integration). Dacă ți se cere, confirmă adăugarea depozitului și conectează contul GitHub.
-2. Descarcă **Ritmic Suceava** și repornește Home Assistant.
-3. În **Settings → Devices & services → Add integration** caută **Ritmic Suceava**. Alege comuna sau orașul. Dacă există mai multe trasee, alege satul sau strada.
-4. Pentru altă zonă, adaugă încă o instanță din aceeași integrare.
+În Home Assistant 2026.11 sau mai nou, folosește un cont de administrator.
 
-Dacă linkul nu se deschide, folosește **Settings → Marketplace → Add from link** sau **HACS → ⋮ → Custom repositories**. Introdu `https://github.com/paulramm88/ritmic-suceava` și alege tipul **Integration**.
+1. [Deschide Ritmic Suceava în Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=paulramm88&repository=ritmic-suceava&category=integration). Dacă ți se cere, conectează contul GitHub și confirmă adăugarea depozitului.
+2. Apasă **Instalează**, verifică versiunea și confirmă cu **Instalează**. Repornește Home Assistant doar dacă ți se solicită.
+3. Alege comuna sau orașul, apoi satul sau strada dacă sunt mai multe trasee. De exemplu, pentru Corocăiești alege **Verești → Corocăiești**.
 
-**Trecerea de la `ritmic-veresti` la `ritmic-suceava`** · Pentru Ritmic actualizează integrarea la 2.0.1 sau mai recentă și repornește Home Assistant. Dacă actualizarea nu apare, verifică adresa depozitului de mai sus. Păstrează intrarea existentă din Home Assistant. Domeniul intern `ritmic_veresti` și identificatorii entităților sunt aceiași.
+Dacă linkul nu se deschide, mergi la **Configurare → Marketplace** și caută **Ritmic Suceava**. Dacă nu apare, apasă **Adaugă prin link**, introdu `https://github.com/paulramm88/ritmic-suceava` și apasă **Adaugă**. Alege **Integrare** dacă ți se cere, apoi deschide **Ritmic Suceava** și continuă de la pasul 2.
+
+Dacă formularul nu apare după instalare sau vrei să adaugi altă zonă, mergi la **Configurare → Dispozitive și servicii → Adaugă integrare** și caută **Ritmic Suceava**.
+
+**Trecerea de la `ritmic-veresti` la `ritmic-suceava`** · Pentru Ritmic actualizează integrarea la 2.0.1 sau mai recentă și repornește Home Assistant doar dacă ți se solicită. Dacă actualizarea nu apare, verifică adresa depozitului de mai sus. Păstrează intrarea existentă din Home Assistant. Domeniul intern `ritmic_veresti` și identificatorii entităților sunt aceiași.
 
 **Pentru abonamentele ICS și clienții API Ritmic** · Înlocuiește `/ritmic-veresti/v1/` cu `/ritmic-suceava/v1/` în adresele salvate. Numele fișierelor rămân aceleași. De exemplu, pentru Verești folosește [calendarul la poartă](https://paulramm88.github.io/ritmic-suceava/v1/veresti.ics) sau [programul JSON](https://paulramm88.github.io/ritmic-suceava/v1/veresti.json).
 
@@ -34,9 +37,9 @@ Pentru un memento la ora 19 în seara dinainte, creează o automatizare cu decla
 
 Sunt excluse platformele de blocuri, firmele și campaniile speciale. Graficele regulate folosesc săptămâna ISO. Verifică separat anunțurile operatorului pentru sărbători și mutări temporare.
 
-## Calendare fără HACS
+## Abonare la calendare ICS
 
-Din [pagina programelor](https://paulramm88.github.io/ritmic-suceava/) copiază adresa calendarului dorit. În Home Assistant mergi la **Settings → Devices & services → Add integration → Remote Calendar**. [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) verifică implicit calendarul o dată la 24 de ore.
+Din [pagina programelor](https://paulramm88.github.io/ritmic-suceava/) copiază adresa calendarului dorit. În Home Assistant mergi la **Configurare → Dispozitive și servicii → Adaugă integrare → Remote Calendar**. [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) verifică implicit calendarul o dată la 24 de ore.
 
 ## API v1
 
