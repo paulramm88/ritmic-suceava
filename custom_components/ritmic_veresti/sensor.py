@@ -37,4 +37,7 @@ class PickupSensor(RitmicEntity, SensorEntity):
         first = self.native_value
         bins = {b for day, group in self.upcoming() if day == first for b in group}
         return {"pubele": [BINS[b] for b in BINS if b in bins],
+                "operator": self.coordinator.data["operator"],
+                "sursa": self.coordinator.data["source"],
+                "observatii": self.coordinator.data["note"],
                 "actualizat": self.coordinator.data["generated"].isoformat()}

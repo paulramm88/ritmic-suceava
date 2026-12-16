@@ -2,18 +2,48 @@
   "config": {
     "step": {
       "user": {
-        "title": "Ritmic Suceava",
-        "description": "Alege comuna sau orașul. Dacă există un singur program, acesta acoperă întreaga localitate administrativă.",
-        "data": {"uat": "Comună sau oraș"}
+        "title": "Salubritate Suceava",
+        "description": "Alege localitatea. Pentru opțiunile marcate manual ai nevoie de datele confirmate local.",
+        "data": {
+          "uat": "Comună sau oraș"
+        }
       },
-      "area": {"title": "Alege localitatea", "data": {"village": "Sat sau localitate"}},
+      "area": {
+        "title": "Alege zona",
+        "description": "Selectează satul, strada, zona sau ziua traseului tău. Dacă strada apare de mai multe ori, verifică ziua pentru tronsonul tău.",
+        "data": {
+          "village": "Zonă sau traseu"
+        }
+      },
       "street": {
         "title": "Suceava · numai case",
         "description": "Tabelul mai vechi al Ritmic indică doar fracția umedă. Confirmă ziua cu operatorul.",
-        "data": {"village": "Stradă sau reper"}
+        "data": {
+          "village": "Stradă sau reper"
+        }
+      },
+      "manual": {
+        "title": "Program manual",
+        "description": "Pentru {uat} ({operator}) lipsește un grafic actual verificat. Introdu o dată reală și intervalul în zile pentru fiecare fracție cunoscută. Lasă necompletate datele opționale necunoscute. Programul rămâne în Home Assistant.",
+        "data": {
+          "black": "Reziduale · dată de colectare",
+          "black_interval": "Reziduale · interval în zile",
+          "blue": "Hârtie și carton · dată de colectare",
+          "blue_interval": "Hârtie și carton · interval în zile",
+          "yellow": "Plastic și metal · dată de colectare",
+          "yellow_interval": "Plastic și metal · interval în zile",
+          "green": "Sticlă la punct · dată de colectare",
+          "green_interval": "Sticlă la punct · interval în zile"
+        }
       }
     },
-    "error": {"cannot_connect": "Programul nu este disponibil sau este prea vechi. Încearcă din nou mai târziu."},
-    "abort": {"already_configured": "Zona este deja configurată.", "cannot_connect": "Nu am putut încărca lista localităților."}
+    "error": {
+      "cannot_connect": "Programul nu este disponibil sau este prea vechi. Încearcă din nou mai târziu.",
+      "too_late": "Alege o dată anterioară sau din următoarele 120 de zile."
+    },
+    "abort": {
+      "already_configured": "Zona este deja configurată.",
+      "cannot_connect": "Nu am putut încărca lista localităților."
+    }
   }
 }

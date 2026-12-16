@@ -1,4 +1,4 @@
-"""Ritmic collection schedules for Suceava county."""
+"""Household collection schedules for Suceava county."""
 import logging
 from datetime import UTC, date, datetime, timedelta
 
@@ -43,16 +43,41 @@ async def fetch_feed(hass, village):
         if not rows:
             raise ValueError("Empty schedule")
         return {"rows": sorted(rows), "generated": generated, "zone": zone,
-                "name": feed["village"]}
+                "name": feed["village"], "operator": feed.get("operator", "Ritmic"),
+                "note": feed.get("note", ""), "source": feed["source"]}
     except (ClientError, TimeoutError, ValueError, TypeError, KeyError) as err:
-        raise UpdateFailed("Ritmic schedule unavailable or outdated") from err
+        raise UpdateFailed("Collection schedule unavailable or outdated") from err
+
+
+async def local_feed(data):
+    """Keep privately confirmed dates on the device, independent of the public API."""
+    zone = await dt_util.async_get_time_zone("Europe/Bucharest")
+    now = datetime.now(UTC)
+    start = now.astimezone(zone).date()
+    events = {}
+    for key, (anchor, interval) in data["manual"].items():
+        day = date.fromisoformat(anchor)
+        if day < start:
+            day += timedelta(days=((start - day).days + interval - 1) // interval * interval)
+        while day < start + timedelta(days=120):
+            scope = "point" if key == "green" else "door"
+            events.setdefault((day, scope), []).append(key)
+            day += timedelta(days=interval)
+    rows = [(day, scope, tuple(events[day, scope])) for day, scope in sorted(events)]
+    return {"rows": rows, "generated": now, "zone": zone, "operator": data["operator"],
+            "name": data["uat"], "note": "Program introdus manual", "source": "manual"}
 
 
 async def async_setup_entry(hass, entry):
     village = entry.data["village"]
+    async def update():
+        if "manual" in entry.data:
+            return await local_feed(entry.data)
+        return await fetch_feed(hass, village)
+
     coordinator = DataUpdateCoordinator(
         hass, logging.getLogger(__name__), name=f"{DOMAIN}_{village}", config_entry=entry,
-        update_interval=timedelta(hours=1), update_method=lambda: fetch_feed(hass, village),
+        update_interval=timedelta(hours=1), update_method=update,
     )
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
