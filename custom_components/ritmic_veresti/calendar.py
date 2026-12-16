@@ -16,9 +16,12 @@ class HouseholdCalendar(RitmicEntity, CalendarEntity):
     def events(self):
         for day, scope, bins in self.coordinator.data["rows"]:
             if scope == "door":
+                summary = " / ".join(bin_label(b, scope) for b in bins)
+                if day in self.coordinator.data.get("projected", ()):
+                    summary += " (estimare)"
                 yield CalendarEvent(
                     start=day, end=day + timedelta(days=1), location=self.village,
-                    summary=" / ".join(bin_label(b, scope) for b in bins),
+                    summary=summary,
                     uid=f"{self.slug}-{day}-{'-'.join(bins)}",
                 )
 

@@ -43,6 +43,8 @@ async def fetch_feed(hass, village):
         if not rows:
             raise ValueError("Empty schedule")
         return {"rows": sorted(rows), "generated": generated, "zone": zone,
+                "projected": {date.fromisoformat(p["date"]) for p in feed["pickups"]
+                              if p.get("projected") is True},
                 "name": feed["village"], "operator": feed.get("operator", "Ritmic"),
                 "note": feed.get("note", ""), "source": feed["source"]}
     except (ClientError, TimeoutError, ValueError, TypeError, KeyError) as err:

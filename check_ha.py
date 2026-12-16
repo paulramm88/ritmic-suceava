@@ -79,6 +79,10 @@ async def check(folder):
             print(uat, [(s.entity_id, s.state) for s in sensors])
             assert len(sensors) == count
             assert all(date.fromisoformat(s.state) for s in sensors)
+            if uat == "Panaci":
+                assert all(s.attributes["estimare"] for s in sensors)
+                entity_id = next(e.entity_id for e in entities if e.domain == "calendar")
+                assert "estimare" in hass.states.get(entity_id).attributes["message"]
             if uat == "Bilca":
                 assert any("Verde · sticlă la poartă" in s.attributes["pubele"] for s in sensors)
                 entity_id = next(e.entity_id for e in entities if e.domain == "calendar")
