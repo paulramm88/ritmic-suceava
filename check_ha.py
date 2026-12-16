@@ -1,6 +1,6 @@
 """Exercise setup, entities and unload in a disposable Home Assistant instance."""
 import asyncio
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 import logging
 from pathlib import Path
 import tempfile
@@ -36,6 +36,18 @@ async def check(folder):
         for sensor in sensors:
             assert date.fromisoformat(sensor.state)
         assert calendars[0].attributes["all_day"]
+        now = datetime.now(UTC)
+        calendar_id = calendars[0].entity_id
+        response = await hass.services.async_call(
+            "calendar", "get_events",
+            {"entity_id": calendar_id, "start_date_time": now.isoformat(),
+             "end_date_time": (now + timedelta(days=30)).isoformat()},
+            blocking=True, return_response=True,
+        )
+        events = response[calendar_id]["events"]
+        assert events and all("sticlă" not in e["summary"] for e in events)
+        assert any("Neagră" in e["summary"] for e in events)
+        assert any("Galbenă" in e["summary"] for e in events)
         duplicate = await flow.async_init(DOMAIN, context={"source": "user"},
                                           data={"village": "veresti"})
         assert duplicate["reason"] == "already_configured", duplicate

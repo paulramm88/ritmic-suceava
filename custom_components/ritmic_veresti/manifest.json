@@ -1,6 +1,7 @@
 {
   "domain": "ritmic_veresti",
   "name": "Ritmic Verești",
+  "categories": ["local_services"],
   "codeowners": ["@paulramm88"],
   "config_flow": true,
   "documentation": "https://github.com/paulramm88/ritmic-veresti",
