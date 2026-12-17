@@ -1,6 +1,6 @@
 """Build read-only public household feeds for Ritmic in Suceava county."""
 from html import escape
-from county import areas, coverage, export_rules, CHANGES, GLASS
+from county import areas, coverage, export_rules, CHANGES, GLASS, VERESTI_SERVICES
 import json
 import re
 import unicodedata
@@ -115,8 +115,48 @@ def calendar(feed, slug, scope):
     return cal.to_ical()
 
 
+def veresti_schedule(now):
+    """Derive the civic app's household rows from the same rules as the HA feeds."""
+    def row(body, changes):
+        dates(body, now.astimezone(ZONE).date(), changes)
+        return {"body": body, "changes": [
+            {key: change[key] for key in (("kind", "date", "to") if change["kind"] == "move"
+                                         else ("kind", "date"))} for change in changes]}
+
+    programs = {}
+    glass = {}
+    for slug, area in AREAS.items():
+        if area["uat"] != "Verești":
+            continue
+        for body, bins in area["rules"]:
+            entry = row(body, CHANGES.get((slug, tuple(bins)), ()))
+            if bins == ["green"]:
+                glass[slug] = entry
+            else:
+                suffix = {("black",): "rez", ("blue", "yellow"): "rec"}[tuple(bins)]
+                programs[f"{slug}-{suffix}"] = entry
+    if set(glass) != {"veresti", "hancea", "corocaiesti", "bursuceni"} or len(programs) != 8:
+        raise ValueError("Grafic incomplet pentru Verești")
+    if all(value == glass["veresti"] for value in glass.values()):
+        programs["glass"] = glass["veresti"]
+    else:
+        programs.update({f"{slug}-glass": entry for slug, entry in glass.items()})
+    for key, service in VERESTI_SERVICES.items():
+        if key == "campaign":
+            if service["changes"] or not service["body"].strip() or len(service["body"]) > 1500:
+                raise ValueError("Descriere invalidă pentru campanii")
+            programs[key] = {"body": service["body"], "changes": []}
+        else:
+            programs[key] = row(service["body"], service["changes"])
+    return {"version": 1, "generated_at": now.astimezone(UTC).isoformat(timespec="seconds"),
+            "programs": programs}
+
+
 def write_feeds(feeds, now, target):
     target.mkdir(parents=True, exist_ok=True)
+    (target / "veresti-colectare.json").write_text(
+        json.dumps(veresti_schedule(now), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     (target / "ritmic-rules.json").write_text(
         json.dumps(export_rules(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

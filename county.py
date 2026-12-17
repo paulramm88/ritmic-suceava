@@ -9,6 +9,17 @@ CITY_URL = "https://ritmic-com.ro/program-colectare-deseuri-urban-municipiul-suc
 VERESTI_URL = "https://comunaveresti.ro/wp-content/uploads/2026/03/27_Grafic_UATVeresti_Colectare_Deseuri.pdf"
 # Temporary changes by route ID and bin group, independent of the regular rules.
 CHANGES = {}
+# Verești-only services. These do not belong in household calendars.
+VERESTI_SERVICES = {
+    "business-rez": {"body": "Vineri", "changes": []},
+    "business-paper": {"body": "Marți · Săptămâni impare", "changes": []},
+    "business-plastic": {"body": "Marți · Săptămâni pare", "changes": []},
+    "campaign": {
+        "body": "Campanii trimestriale, miercuri și joi în săptămânile 11, 24, 37 și 50. "
+                "Verifică anunțul operatorului pentru repartizarea pe sate și locurile de colectare.",
+        "changes": [],
+    },
+}
 GLASS = {
     "Verești": ("Joi · Săptămâni pare", VERESTI_URL),
     "Liteni": ("Sâmbătă", "https://primaria-liteni.ro/wp-content/uploads/2025/05/Grafic-colectare-deseuri.pdf"),

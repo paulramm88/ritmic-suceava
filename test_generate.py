@@ -4,13 +4,34 @@ from unittest.mock import patch
 from datetime import datetime, timedelta
 
 from icalendar import Calendar
-from generate import AREAS, build, build_feeds, calendar, dates, pattern
+from generate import AREAS, build, build_feeds, calendar, dates, pattern, veresti_schedule
 from county import CHANGES, GLASS, LOT, STREETS, WEEK, VERESTI_URL, coverage, export_rules
 
 NOW = datetime.fromisoformat("2026-12-15T22:15:00+00:00")
 
 
 class Tests(unittest.TestCase):
+    @patch.dict(CHANGES, clear=True)
+    def test_veresti_app(self):
+        data = veresti_schedule(NOW)
+        rows = data["programs"]
+        self.assertEqual(len(rows), 13)
+        self.assertEqual(data["generated_at"], NOW.isoformat())
+        self.assertEqual(rows["glass"]["body"], GLASS["Verești"][0])
+        self.assertTrue(all(k in rows for k in ("business-rez", "business-plastic", "business-paper", "campaign")))
+        for key in ("bursuceni", "hancea", "veresti", "corocaiesti"):
+            for suffix, bins in (("rez", ["black"]), ("rec", ["blue", "yellow"])):
+                expected = next(body for body, group in AREAS[key]["rules"] if group == bins)
+                self.assertEqual(rows[f"{key}-{suffix}"]["body"], expected)
+        CHANGES["hancea", ("green",)] = [dict(kind="cancel", date="2026-12-24", note="PRIVATE")]
+        CHANGES["veresti", ("black",)] = [dict(kind="move", date="2026-12-23", to="2026-12-24")]
+        rows = veresti_schedule(NOW)["programs"]
+        self.assertNotIn("glass", rows)
+        self.assertEqual(rows["hancea-glass"]["changes"], [{"kind": "cancel", "date": "2026-12-24"}])
+        self.assertFalse(rows["veresti-glass"]["changes"])
+        self.assertEqual(rows["veresti-rez"]["changes"][0]["to"], "2026-12-24")
+        self.assertNotIn("PRIVATE", json.dumps(rows))
+
     def test_all_routes_offline(self):
         with patch("socket.getaddrinfo", side_effect=AssertionError("DNS")), patch(
                 "socket.socket.connect", side_effect=AssertionError("network")):
