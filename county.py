@@ -64,6 +64,21 @@ def slugify(text):
     return re.sub("[^a-z0-9]+", "-", ascii_name).strip("-")
 
 
+STREETS = json.loads(Path(__file__).with_name("streets.json").read_text(encoding="utf-8"))
+
+
+def export_rules():
+    """Public, stable schedule data for the county generator. Never export private notes."""
+    adjustments = []
+    for (slug, bins), changes in sorted(CHANGES.items()):
+        for change in changes:
+            row = {"route": slug, "bins": list(bins), "kind": change["kind"], "date": change["date"]}
+            if change["kind"] == "move":
+                row["to"] = change["to"]
+            adjustments.append(row)
+    return {"version": 1, "lot": LOT, "glass": GLASS, "streets": STREETS, "changes": adjustments}
+
+
 def areas():
     result = {}
 
@@ -82,8 +97,7 @@ def areas():
         for name in names or [uat]:
             add(slugify(name), name, uat, source, rules)
 
-    streets = json.loads(Path(__file__).with_name("streets.json").read_text(encoding="utf-8"))
-    for weekday, names in streets.items():
+    for weekday, names in STREETS.items():
         for street in names:
             add("suceava-" + slugify(street), "Suceava · " + street, "Suceava",
                 CITY_URL, [(weekday, ["wet"])])

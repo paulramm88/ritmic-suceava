@@ -1,6 +1,6 @@
 """Build read-only public household feeds for Ritmic in Suceava county."""
 from html import escape
-from county import areas, coverage, CHANGES, GLASS
+from county import areas, coverage, export_rules, CHANGES, GLASS
 import json
 import re
 import unicodedata
@@ -117,6 +117,9 @@ def calendar(feed, slug, scope):
 
 def write_feeds(feeds, now, target):
     target.mkdir(parents=True, exist_ok=True)
+    (target / "ritmic-rules.json").write_text(
+        json.dumps(export_rules(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     links = []
     catalog = []
     for slug, feed in feeds.items():

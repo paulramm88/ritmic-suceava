@@ -90,6 +90,8 @@ Din [pagina programelor](https://paulramm88.github.io/ritmic-suceava/) copiază 
 
 GitHub Actions regenerează la șase ore toate cele 143 de programe din [regulile locale](county.py) și [lista străzilor](streets.json). Generarea calendarelor și a fișierelor JSON funcționează offline. Modificările din aplicația Verești nu se propagă automat.
 
+Pentru traseele Ritmic, editează programul doar aici. La publicare, [fișierul de sincronizare](https://paulramm88.github.io/ritmic-suceava/v1/ritmic-rules.json) include zilele de colectare, săptămânile pare sau impare, sticla, străzile din Suceava și excepțiile. [Salubritate Suceava](https://github.com/paulramm88/salubritate-suceava) preia datele la următoarea rulare a fluxului „Publicare program”, programat la șase ore. Pentru preluare mai rapidă, după publicarea Ritmic pornește manual acel flux în proiectul județean.
+
 Pentru o excepție confirmată, editează `CHANGES` în `county.py`. Cheia conține identificatorul traseului și grupul de recipiente, de exemplu `("corocaiesti", ("black",))`, `("hancea", ("blue", "yellow"))` sau `("veresti", ("green",))`. Valoarea este o listă de dicționare cu `kind` (`move`, `cancel` sau `extra`) și `date` în format `AAAA-LL-ZZ`. Pentru `move`, adaugă `to` cu noua dată. Specifică fiecare traseu afectat. Publicarea pornește și la modificarea regulilor pe ramura principală.
 
 Separat, fluxul **Verificare grafice Ritmic** compară zilnic PDF-ul lotului 2 și tabelul municipal cu regulile salvate. Diferențele sau indisponibilitatea surselor semnalează o eroare în Actions și necesită verificare manuală. Generarea unui fișier nou nu confirmă că operatorul a actualizat graficul.
